@@ -1,0 +1,48 @@
+{
+  "name": "@e18e/web-features-polyfills",
+  "version": "0.0.0-dev",
+  "description": "A collection of patterns for detecting polyfilled web features.",
+  "main": "./lib/main.js",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./lib/main.d.ts",
+      "default": "./lib/main.js"
+    }
+  },
+  "files": [
+    "lib",
+    "!lib/**/*.test.js",
+    "!lib/**/*.test.d.ts"
+  ],
+  "scripts": {
+    "build:clean": "node -e \"require('fs').rmSync('./lib', { recursive: true, force: true })\"",
+    "build": "npm run build:clean && tsc",
+    "lint:js": "oxlint src",
+    "lint:format": "oxfmt --check src",
+    "lint": "npm run lint:js && npm run lint:format",
+    "format": "oxfmt --write src",
+    "test": "vitest run"
+  },
+  "keywords": [],
+  "author": "e18e Contributors (https://github.com/e18e)",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://github.com/e18e/web-features-polyfills#readme",
+  "bugs": {
+    "url": "https://github.com/e18e/web-features-polyfills/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/e18e/web-features-polyfills.git"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
