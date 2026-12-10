@@ -22,7 +22,8 @@
     "lint:format": "oxfmt --check src",
     "lint": "npm run lint:js && npm run lint:format",
     "format": "oxfmt --write src",
-    "test": "vitest run"
+    "test": "vitest run",
+    "generate-core-js": "npm run build && node lib/scripts/generate-core-js.js && oxfmt --write src/core-js.ts"
   },
   "keywords": [],
   "author": "e18e Contributors (https://github.com/e18e)",
@@ -39,10 +40,20 @@
     "url": "git+https://github.com/e18e/web-features-polyfills.git"
   },
   "devDependencies": {
+    "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
+    "core-js": "^3.51.0",
+    "esbuild": "^0.28.2",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "web-features": "^3.49.0"
+  },
+  "dependencies": {
+    "@ast-grep/napi": "^0.51.3"
+  },
+  "allowScripts": {
+    "fsevents@2.3.3": true
   }
 }
