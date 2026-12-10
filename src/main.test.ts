@@ -59,6 +59,10 @@ import "core-js/modules/es.string.replace-all";`;
   });
 });
 
+// A helper which installs members, as shim packages have
+const DEFINE =
+  'function define(o, m) { for (const k in m) o[k] = m[k]; return o; }';
+
 describe('detectPolyfills with shims', () => {
   it.each([
     [
@@ -82,11 +86,27 @@ describe('detectPolyfills with shims', () => {
       'Object.defineProperty(globalThis, "AbortController", { value: class {} });',
       'aborting',
     ],
+    [
+      'Object.defineProperties(String.prototype, { replaceAll: { value() {} } });',
+      'string-replaceall',
+    ],
+    [
+      'Object.assign(globalThis, { structuredClone() {} });',
+      'structured-clone',
+    ],
+    [`${DEFINE} define(Array.prototype, { at() {} });`, 'array-at'],
+    [`${DEFINE} define(Object, { hasOwn: function () {} });`, 'object-hasown'],
+    [
+      'function descriptors(m) { for (const k in m) m[k] = { value: m[k] }; return m; } Object.defineProperties(globalThis, descriptors({ Temporal: {} }));',
+      'temporal',
+    ],
   ])('detects %s', (code, featureId) => {
     expect(detectPolyfills(bundle(code))).toEqual(new Set([featureId]));
   });
 
   it.each([
+    `${DEFINE} class Foo {} define(Foo.prototype, { at() {} });`,
+    `${DEFINE} define(window, { URL: "/api", Event: "click" });`,
     'class Foo {} Foo.prototype.at = function () {}; console.log(Foo);',
     'const api = {}; api.fetch = function () {}; console.log(api);',
     'export const Promise = globalThis.Promise; export const at = [].at;',

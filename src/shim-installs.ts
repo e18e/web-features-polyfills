@@ -34,6 +34,32 @@ function keyOf(node: SgNode): string | undefined {
   return index?.is('string') ? unquote(index.text()) : undefined;
 }
 
+// The names of the properties which an object literal defines
+const propertiesOf = (object: SgNode): string[] =>
+  object.children().flatMap((child) => {
+    const name = child.is('pair')
+      ? child.field('key')
+      : child.is('method_definition')
+        ? child.field('name')
+        : child.is('shorthand_property_identifier')
+          ? child
+          : null;
+    return name ? [unquote(name.text())] : [];
+  });
+
+// The object literal which `node` is, or which it wraps in a call, e.g.
+// `descriptors({ Temporal })`
+const objectOf = (node: SgNode): SgNode | undefined =>
+  node.is('object')
+    ? node
+    : node
+        .field('arguments')
+        ?.children()
+        .find((argument) => argument.is('object'));
+
+// Calls which copy every member onto any target, including a global object
+const COPIERS = new Set(['defineProperties', 'assign']);
+
 // The names of a member access, e.g. `['Array', 'prototype', 'at']`
 function pathOf(node: SgNode | null): string[] | undefined {
   if (!node) return undefined;
@@ -63,7 +89,8 @@ function featureOf(path: string[]): string | undefined {
 }
 
 // Finds the features of built-in members which `root` installs by hand, e.g.
-// `Array.prototype.at = ...` or `Object.defineProperty(globalThis, 'fetch', ...)`
+// `Array.prototype.at = ...`, `Object.defineProperty(globalThis, 'fetch', ...)`
+// or `define(Array.prototype, { at: ... })`
 export function findShimmedFeatures(root: SgNode): Set<string> {
   const found = new Set<string>();
   const add = (target: SgNode | null, key: string | undefined): void => {
@@ -85,17 +112,40 @@ export function findShimmedFeatures(root: SgNode): Set<string> {
           ],
           has: { field: 'left', regex: BUILT_IN },
         },
-        { pattern: '$_.defineProperty($TARGET, $KEY, $$$)' },
+        { pattern: '$FN($TARGET, $MEMBERS)' },
+        { pattern: '$FN($TARGET, $MEMBERS, $$$)' },
       ],
     },
-    constraints: { KEY: { kind: 'string' } },
+    constraints: {
+      MEMBERS: {
+        any: [
+          { kind: 'string' },
+          { kind: 'object' },
+          { kind: 'call_expression' },
+        ],
+      },
+    },
   })) {
     const left = node.field('left');
     if (left) {
       add(left.field('object'), keyOf(left));
-    } else {
-      add(node.getMatch('TARGET'), unquote(node.getMatch('KEY')?.text() ?? ''));
+      continue;
     }
+    const fn = node.getMatch('FN');
+    const target = node.getMatch('TARGET');
+    const members = node.getMatch('MEMBERS');
+    if (!fn || !target || !members) continue;
+    const name = fn.is('identifier') ? fn.text() : keyOf(fn);
+    if (members.is('string')) {
+      if (name === 'defineProperty') add(target, unquote(members.text()));
+      continue;
+    }
+    // A helper given a global object could be anything, e.g.
+    // `track(window, { Event: 'click' })`
+    if (GLOBAL_OBJECTS.has(target.text()) && !COPIERS.has(name ?? '')) continue;
+    const object = objectOf(members);
+    if (!object) continue;
+    for (const key of propertiesOf(object)) add(target, key);
   }
 
   return found;
