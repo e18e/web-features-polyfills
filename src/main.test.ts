@@ -148,6 +148,23 @@ describe('detectPolyfills with shims', () => {
 
     expect(detectPolyfills(source)).toEqual(new Set());
   });
+
+  it.each([
+    'function Tree(parent) { var self = this; self.parent = parent; self.close = function () {}; }',
+    'class Node {} Node.prototype.contains = function () {};',
+    'function Promise() {} Promise.allSettled = function () {};',
+    'function track(window) { window.fetch = function () {}; }',
+    'const Headers = (init) => init; Headers.prototype.getSetCookie = function () {};',
+  ])('detects nothing in %s, which declares the name', (code) => {
+    // Not bundled, since a minifier would rename what the code declares
+    expect(detectPolyfills(code)).toEqual(new Set());
+  });
+
+  it('detects a global which is installed from a declaration of the same name', () => {
+    const source = 'function Promise() {} globalThis.Promise = Promise;';
+
+    expect(detectPolyfills(source)).toEqual(new Set(['promise']));
+  });
 });
 
 describe('coreJsPolyfills', () => {

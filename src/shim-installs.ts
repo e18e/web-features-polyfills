@@ -17,12 +17,14 @@ for (const members of featuresByTarget.values()) {
   for (const key of members.keys()) memberKeys.add(key);
 }
 
+const oneOf = (names: Iterable<string>): string =>
+  `(?:${[...names].map((name) => name.replaceAll('$', '\\$')).join('|')})`;
+
 // Matches a member access which starts at one of `names`, so that ast-grep
 // skips the many assignments to local variables natively
-const startsAt = (names: Iterable<string>): string =>
-  `^(?:${[...names].map((name) => name.replaceAll('$', '\\$')).join('|')})[.\\[]`;
+const startsAt = (names: Iterable<string>): string => `^${oneOf(names)}[.\\[]`;
 
-const BUILT_IN = startsAt([...GLOBAL_OBJECTS, ...featuresByTarget.keys()]);
+const BUILT_INS = [...GLOBAL_OBJECTS, ...featuresByTarget.keys()];
 
 const unquote = (text: string): string => text.replace(/^['"]|['"]$/g, '');
 
@@ -88,15 +90,16 @@ function featureOf(path: string[]): string | undefined {
   return featuresByTarget.get(target)?.get(key);
 }
 
-const FUNCTIONS = new Set([
+const FUNCTIONS = [
   'function_declaration',
   'function_expression',
   'arrow_function',
   'generator_function',
   'generator_function_declaration',
   'method_definition',
-]);
-const isFunction = (node: SgNode): boolean => FUNCTIONS.has(`${node.kind()}`);
+];
+const isFunction = (node: SgNode): boolean =>
+  FUNCTIONS.some((kind) => node.is(kind));
 
 // The function which `node` runs in, if any
 const scopeOf = (node: SgNode): SgNode | undefined =>
@@ -154,6 +157,59 @@ const GLOBAL_OBJECT = `\\b(?:${[...GLOBAL_OBJECTS].join('|')})\\b`;
 export function findShimmedFeatures(root: SgNode): Set<string> {
   const found = new Set<string>();
 
+  // One search for every shape, since each search walks the whole tree
+  const matches = root.findAll({
+    rule: {
+      any: [
+        {
+          any: [
+            { kind: 'assignment_expression' },
+            // `Promise.withResolvers ??= ...`
+            { kind: 'augmented_assignment_expression' },
+          ],
+          has: { field: 'left', regex: startsAt(BUILT_INS) },
+        },
+        { pattern: '$FN($TARGET, $MEMBERS)' },
+        { pattern: '$FN($TARGET, $MEMBERS, $$$)' },
+        {
+          kind: 'variable_declarator',
+          has: { field: 'value', regex: `${GLOBAL_OBJECT}|\\.${PROTOTYPE}$` },
+        },
+        // `(function (root) { ... })(self)`
+        {
+          kind: 'call_expression',
+          has: { field: 'arguments', regex: GLOBAL_OBJECT },
+        },
+        // `var self = this` or `class Node {}`
+        {
+          kind: 'identifier',
+          regex: `^${oneOf(BUILT_INS)}$`,
+          any: [
+            { inside: { kind: 'variable_declarator', field: 'name' } },
+            { inside: { kind: 'function_declaration', field: 'name' } },
+            { inside: { kind: 'class_declaration', field: 'name' } },
+            { inside: { kind: 'formal_parameters' } },
+            { inside: { kind: 'arrow_function', field: 'parameter' } },
+          ],
+        },
+      ],
+    },
+    constraints: {
+      MEMBERS: {
+        any: [
+          { kind: 'string' },
+          { kind: 'object' },
+          { kind: 'call_expression' },
+        ],
+      },
+    },
+  });
+
+  // Built-in names which the bundle gives to something of its own
+  const declared = new Set(
+    matches.filter((node) => node.is('identifier')).map((node) => node.text()),
+  );
+
   // Variables which hold a global object or the prototype of a built-in, as
   // the path they stand for, by the function they belong to
   const scopes = new Map<
@@ -179,9 +235,12 @@ export function findShimmedFeatures(root: SgNode): Set<string> {
   const resolve = (node: SgNode | null): string[] | undefined => {
     const path = pathOf(node);
     const [name, ...rest] = path ?? [];
-    if (!node || name === undefined || !aliasNames.has(name)) return path;
-    const aliased = scopes.get(scopeOf(node)?.id())?.aliases.get(name);
-    return aliased ? [...aliased, ...rest] : path;
+    if (!node || name === undefined) return path;
+    const aliased = aliasNames.has(name)
+      ? scopes.get(scopeOf(node)?.id())?.aliases.get(name)
+      : undefined;
+    if (aliased) return [...aliased, ...rest];
+    return declared.has(name) ? undefined : path;
   };
   const isGlobalObject = (node: SgNode | null): boolean =>
     resolve(node)?.every((name) => GLOBAL_OBJECTS.has(name)) ?? false;
@@ -195,41 +254,8 @@ export function findShimmedFeatures(root: SgNode): Set<string> {
     if (featureId) found.add(featureId);
   };
 
-  // One search for every shape, since each search walks the whole tree
-  for (const node of root.findAll({
-    rule: {
-      any: [
-        {
-          any: [
-            { kind: 'assignment_expression' },
-            // `Promise.withResolvers ??= ...`
-            { kind: 'augmented_assignment_expression' },
-          ],
-          has: { field: 'left', regex: BUILT_IN },
-        },
-        { pattern: '$FN($TARGET, $MEMBERS)' },
-        { pattern: '$FN($TARGET, $MEMBERS, $$$)' },
-        {
-          kind: 'variable_declarator',
-          has: { field: 'value', regex: `${GLOBAL_OBJECT}|\\.${PROTOTYPE}$` },
-        },
-        // `(function (root) { ... })(self)`
-        {
-          kind: 'call_expression',
-          has: { field: 'arguments', regex: GLOBAL_OBJECT },
-        },
-      ],
-    },
-    constraints: {
-      MEMBERS: {
-        any: [
-          { kind: 'string' },
-          { kind: 'object' },
-          { kind: 'call_expression' },
-        ],
-      },
-    },
-  })) {
+  for (const node of matches) {
+    if (node.is('identifier')) continue;
     const left = node.field('left');
     if (left) {
       add(left.field('object'), keyOf(left));
