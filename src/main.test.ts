@@ -59,6 +59,44 @@ import "core-js/modules/es.string.replace-all";`;
   });
 });
 
+describe('detectPolyfills with shims', () => {
+  it.each([
+    [
+      'if (!Array.prototype.at) { Array.prototype.at = function () {}; }',
+      'array-at',
+    ],
+    ['String.prototype["replaceAll"] = function () {};', 'string-replaceall'],
+    ['Object.hasOwn = function () {};', 'object-hasown'],
+    ['Promise.withResolvers ??= function () {};', 'promise-withresolvers'],
+    ['globalThis.structuredClone = function () {};', 'structured-clone'],
+    [
+      'window.requestIdleCallback = window.requestIdleCallback || function () {};',
+      'requestidlecallback',
+    ],
+    ['window.Array.prototype.flat = function () {};', 'array-flat'],
+    [
+      'Object.defineProperty(Array.prototype, "flat", { value() {} });',
+      'array-flat',
+    ],
+    [
+      'Object.defineProperty(globalThis, "AbortController", { value: class {} });',
+      'aborting',
+    ],
+  ])('detects %s', (code, featureId) => {
+    expect(detectPolyfills(bundle(code))).toEqual(new Set([featureId]));
+  });
+
+  it.each([
+    'class Foo {} Foo.prototype.at = function () {}; console.log(Foo);',
+    'const api = {}; api.fetch = function () {}; console.log(api);',
+    'export const Promise = globalThis.Promise; export const at = [].at;',
+    'Array.prototype.notAFeature = function () {};',
+    'window.location = "/login"; window.name = "popup"; window.opener = null;',
+  ])('detects nothing in %s', (code) => {
+    expect(detectPolyfills(bundle(code))).toEqual(new Set());
+  });
+});
+
 describe('coreJsPolyfills', () => {
   it('only maps to existing web features', () => {
     const missing = coreJsPolyfills.filter(

@@ -1,6 +1,7 @@
 import { parse, Lang } from '@ast-grep/napi';
 import { coreJsPolyfills } from './core-js.js';
 import { findExportCalls } from './export-calls.js';
+import { findShimmedFeatures } from './shim-installs.js';
 
 export type { CoreJsPolyfill } from './types.js';
 export { coreJsPolyfills };
@@ -42,5 +43,6 @@ export function detectPolyfills(source: string): Set<string> {
       found.add(featureId);
     }
   }
+  for (const featureId of findShimmedFeatures(root)) found.add(featureId);
   return found;
 }

@@ -23,7 +23,8 @@
     "lint": "npm run lint:js && npm run lint:format",
     "format": "oxfmt --write src",
     "test": "vitest run",
-    "generate-core-js": "npm run build && node lib/scripts/generate-core-js.js && oxfmt --write src/core-js.ts"
+    "generate-core-js": "npm run build && node lib/scripts/generate-core-js.js && oxfmt --write src/core-js.ts",
+    "generate-shims": "npm run build && node lib/scripts/generate-shims.js && oxfmt --write src/shims.ts"
   },
   "keywords": [],
   "author": "e18e Contributors (https://github.com/e18e)",
