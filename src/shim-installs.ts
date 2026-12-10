@@ -88,14 +88,109 @@ function featureOf(path: string[]): string | undefined {
   return featuresByTarget.get(target)?.get(key);
 }
 
+const FUNCTIONS = new Set([
+  'function_declaration',
+  'function_expression',
+  'arrow_function',
+  'generator_function',
+  'generator_function_declaration',
+  'method_definition',
+]);
+const isFunction = (node: SgNode): boolean => FUNCTIONS.has(`${node.kind()}`);
+
+// The function which `node` runs in, if any
+const scopeOf = (node: SgNode): SgNode | undefined =>
+  node.ancestors().find(isFunction);
+
+const expressionsOf = (node: SgNode | null): SgNode[] =>
+  node?.children().filter((child) => child.isNamed() && !child.is('comment')) ??
+  [];
+
+const unwrap = (node: SgNode): SgNode => {
+  const [inner] = node.is('parenthesized_expression')
+    ? expressionsOf(node)
+    : [];
+  return inner ? unwrap(inner) : node;
+};
+
+// The function which a call runs in place, e.g. `(function () {})()`
+function calledFunctionOf(call: SgNode): SgNode | undefined {
+  const callee = call.field('function');
+  const fn = callee ? unwrap(callee) : undefined;
+  return fn && isFunction(fn) ? fn : undefined;
+}
+
+const LOGICAL = new Set(['||', '&&', '??']);
+
+// The expressions which `node` can evaluate to, e.g. `self` and `global` for
+// `typeof self < 'u' ? self : global`
+function resultsOf(node: SgNode | null): SgNode[] {
+  if (!node) return [];
+  const value = unwrap(node);
+  if (value.is('ternary_expression')) {
+    return [
+      ...resultsOf(value.field('consequence')),
+      ...resultsOf(value.field('alternative')),
+    ];
+  }
+  if (value.is('binary_expression')) {
+    return LOGICAL.has(value.field('operator')?.text() ?? '')
+      ? [...resultsOf(value.field('left')), ...resultsOf(value.field('right'))]
+      : [];
+  }
+  const fn = value.is('call_expression') ? calledFunctionOf(value) : undefined;
+  if (!fn) return [value];
+  return fn
+    .findAll({ rule: { kind: 'return_statement' } })
+    .filter((statement) => scopeOf(statement)?.id() === fn.id())
+    .flatMap((statement) => resultsOf(expressionsOf(statement)[0] ?? null));
+}
+
+const GLOBAL_OBJECT = `\\b(?:${[...GLOBAL_OBJECTS].join('|')})\\b`;
+
 // Finds the features of built-in members which `root` installs by hand, e.g.
 // `Array.prototype.at = ...`, `Object.defineProperty(globalThis, 'fetch', ...)`
 // or `define(Array.prototype, { at: ... })`
 export function findShimmedFeatures(root: SgNode): Set<string> {
   const found = new Set<string>();
+
+  // Variables which hold a global object or the prototype of a built-in, as
+  // the path they stand for, by the function they belong to
+  const scopes = new Map<
+    number | undefined,
+    { node: SgNode; aliases: Map<string, string[]> }
+  >();
+  const aliasNames = new Set<string>();
+  const alias = (
+    scope: SgNode | undefined,
+    name: SgNode | null | undefined,
+    path: string[],
+  ): void => {
+    if (!name?.is('identifier')) return;
+    const { node, aliases } = scopes.get(scope?.id()) ?? {
+      node: scope ?? root,
+      aliases: new Map<string, string[]>(),
+    };
+    scopes.set(scope?.id(), { node, aliases: aliases.set(name.text(), path) });
+    aliasNames.add(name.text());
+  };
+  // The names of a member access once its alias is replaced, e.g.
+  // `['Element', 'prototype', 'closest']` for `proto.closest`
+  const resolve = (node: SgNode | null): string[] | undefined => {
+    const path = pathOf(node);
+    const [name, ...rest] = path ?? [];
+    if (!node || name === undefined || !aliasNames.has(name)) return path;
+    const aliased = scopes.get(scopeOf(node)?.id())?.aliases.get(name);
+    return aliased ? [...aliased, ...rest] : path;
+  };
+  const isGlobalObject = (node: SgNode | null): boolean =>
+    resolve(node)?.every((name) => GLOBAL_OBJECTS.has(name)) ?? false;
+  const canBeGlobalObject = (node: SgNode | null): boolean =>
+    resultsOf(node).some(isGlobalObject);
+
   const add = (target: SgNode | null, key: string | undefined): void => {
     if (key === undefined || !memberKeys.has(key)) return;
-    const path = pathOf(target);
+    const path = resolve(target);
     const featureId = path && featureOf([...path, key]);
     if (featureId) found.add(featureId);
   };
@@ -114,6 +209,15 @@ export function findShimmedFeatures(root: SgNode): Set<string> {
         },
         { pattern: '$FN($TARGET, $MEMBERS)' },
         { pattern: '$FN($TARGET, $MEMBERS, $$$)' },
+        {
+          kind: 'variable_declarator',
+          has: { field: 'value', regex: `${GLOBAL_OBJECT}|\\.${PROTOTYPE}$` },
+        },
+        // `(function (root) { ... })(self)`
+        {
+          kind: 'call_expression',
+          has: { field: 'arguments', regex: GLOBAL_OBJECT },
+        },
       ],
     },
     constraints: {
@@ -131,6 +235,30 @@ export function findShimmedFeatures(root: SgNode): Set<string> {
       add(left.field('object'), keyOf(left));
       continue;
     }
+    if (node.is('variable_declarator')) {
+      const value = node.field('value');
+      const path = value && resolve(unwrap(value));
+      if (canBeGlobalObject(value)) {
+        alias(scopeOf(node), node.field('name'), [GLOBAL]);
+      } else if (
+        path?.at(-1) === PROTOTYPE &&
+        featuresByTarget.has(path.at(-2) ?? '')
+      ) {
+        alias(scopeOf(node), node.field('name'), path);
+      }
+      continue;
+    }
+    const called = calledFunctionOf(node);
+    if (called) {
+      const parameters = expressionsOf(called.field('parameters'));
+      const values = expressionsOf(node.field('arguments'));
+      for (const [index, parameter] of parameters.entries()) {
+        if (canBeGlobalObject(values[index] ?? null)) {
+          alias(called, parameter, [GLOBAL]);
+        }
+      }
+      continue;
+    }
     const fn = node.getMatch('FN');
     const target = node.getMatch('TARGET');
     const members = node.getMatch('MEMBERS');
@@ -142,10 +270,26 @@ export function findShimmedFeatures(root: SgNode): Set<string> {
     }
     // A helper given a global object could be anything, e.g.
     // `track(window, { Event: 'click' })`
-    if (GLOBAL_OBJECTS.has(target.text()) && !COPIERS.has(name ?? '')) continue;
+    if (isGlobalObject(target) && !COPIERS.has(name ?? '')) continue;
     const object = objectOf(members);
     if (!object) continue;
     for (const key of propertiesOf(object)) add(target, key);
+  }
+
+  // `root.fetch = ...`, which the search above skips as a local assignment
+  for (const { node: scope, aliases } of scopes.values()) {
+    for (const node of scope.findAll({
+      rule: {
+        any: [
+          { kind: 'assignment_expression' },
+          { kind: 'augmented_assignment_expression' },
+        ],
+        has: { field: 'left', regex: startsAt(aliases.keys()) },
+      },
+    })) {
+      const left = node.field('left');
+      if (left) add(left.field('object'), keyOf(left));
+    }
   }
 
   return found;

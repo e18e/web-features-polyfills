@@ -100,6 +100,26 @@ describe('detectPolyfills with shims', () => {
       'function descriptors(m) { for (const k in m) m[k] = { value: m[k] }; return m; } Object.defineProperties(globalThis, descriptors({ Temporal: {} }));',
       'temporal',
     ],
+    [
+      'var root = typeof globalThis < "u" && globalThis || typeof self < "u" && self || {}; root.fetch || (root.fetch = function () {});',
+      'fetch',
+    ],
+    [
+      '(function (root) { root.AbortController = class {}; })(typeof self < "u" ? self : global);',
+      'aborting',
+    ],
+    [
+      'var root = (function () { if (typeof self < "u") return self; return window; })(); root.Promise = function () {};',
+      'promise',
+    ],
+    [
+      '(function (root) { var proto = root.Element.prototype; proto.closest = function () {}; })(window);',
+      'dom',
+    ],
+    [
+      `${DEFINE} var proto = String.prototype; define(proto, { replaceAll() {} });`,
+      'string-replaceall',
+    ],
   ])('detects %s', (code, featureId) => {
     expect(detectPolyfills(bundle(code))).toEqual(new Set([featureId]));
   });
@@ -112,8 +132,21 @@ describe('detectPolyfills with shims', () => {
     'export const Promise = globalThis.Promise; export const at = [].at;',
     'Array.prototype.notAFeature = function () {};',
     'window.location = "/login"; window.name = "popup"; window.opener = null;',
+    'var api = (function () { function page() { return window; } return { page }; })(); api.fetch = function () {};',
+    'class Foo {} var proto = Foo.prototype; proto.at = function () {}; console.log(Foo);',
   ])('detects nothing in %s', (code) => {
     expect(detectPolyfills(bundle(code))).toEqual(new Set());
+  });
+
+  it('detects nothing through a parameter which shadows an alias', () => {
+    // Not bundled, since a minifier would give the two a different name
+    const source = `
+      var root = window;
+      function request(root) { root.fetch = function () {}; }
+      request({});
+    `;
+
+    expect(detectPolyfills(source)).toEqual(new Set());
   });
 });
 
