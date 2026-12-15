@@ -138,7 +138,17 @@ const helpers: SyntaxHelper[] = [
     featureId: 'spread',
     rule: {
       kind: 'for_in_statement',
-      has: { field: 'right', pattern: '$SOURCE || ($SOURCE = {})' },
+      all: [
+        {
+          any: [
+            { has: { field: 'right', pattern: '$SOURCE || ($SOURCE = {})' } },
+            // Oxc's minifier
+            { has: { field: 'right', pattern: '$SOURCE ||= {}' } },
+          ],
+        },
+        contains({ pattern: '$HAS_OWN.call($SOURCE, $KEY)' }),
+        contains({ pattern: '$DEFINE($TARGET, $KEY, $SOURCE[$KEY])' }),
+      ],
     },
   },
   // Babel, Oxc and SWC

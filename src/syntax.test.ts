@@ -69,6 +69,13 @@ describe('detectPolyfills with lowered syntax', () => {
     expect(detectPolyfills(code)).toEqual(new Set([featureId]));
   });
 
+  it("detects esbuild's spread once Oxc minifies it", () => {
+    const source =
+      's=(e,t)=>{for(var n in t||={})i.call(t,n)&&o(e,n,t[n]);return e};';
+
+    expect(detectPolyfills(source)).toEqual(new Set(['spread']));
+  });
+
   it("detects esbuild's async generators once terser inlines the symbol", () => {
     const source =
       'h[a="asyncIterator",(l=Symbol[a])?l:Symbol.for("Symbol."+a)]=()=>h;';
@@ -83,6 +90,8 @@ describe('detectPolyfills with lowered syntax', () => {
     'export function pick(source, keys) { const picked = {}; for (const key in source) if (keys.indexOf(key) !== -1) picked[key] = source[key]; return picked; }',
     'export const link = (h, a, b, c, d, e) => h("a", { rel: "next" }, a, b, c, d, e);',
     'export const links = (h, a, b, c) => h("p", null, "next", a, b, "more", c);',
+    'export function extend(a, b) { for (const key in b || (b = {})) if (Object.prototype.hasOwnProperty.call(b, key)) a[key] = b[key]; return a; }',
+    'export function setAll(node, props, set) { for (const key in props || (props = {})) set(node, key, props[key]); }',
     'export function copy(source) { const target = {}; for (const key in source) if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key]; return target; }',
     'export class List { items = []; [Symbol.asyncIterator]() { return this; } return(value) { this.done = true; return { value }; } }',
   ])('detects nothing in %s, which lowers nothing', (code) => {
