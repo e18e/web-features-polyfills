@@ -121,6 +121,18 @@ describe('detectPolyfills with shims', () => {
       `${DEFINE} var proto = String.prototype; define(proto, { replaceAll() {} });`,
       'string-replaceall',
     ],
+    [
+      'function define(o, k, v) { Object.defineProperty(o, k, { value: v }); } define(Array.prototype, "at", function () {});',
+      'array-at',
+    ],
+    [
+      'function define(o, k, v) { Object.defineProperty(o, k, { value: v }); } function Shim() {} define(self, "Map", Shim);',
+      'map',
+    ],
+    [
+      '(function (root) { (function () { root.AbortController = class {}; })(); })(self);',
+      'aborting',
+    ],
   ])('detects %s', (code, featureId) => {
     expect(detectPolyfills(bundle(code))).toEqual(new Set([featureId]));
   });
@@ -135,6 +147,8 @@ describe('detectPolyfills with shims', () => {
     'window.location = "/login"; window.name = "popup"; window.opener = null;',
     'var api = (function () { function page() { return window; } return { page }; })(); api.fetch = function () {};',
     'class Foo {} var proto = Foo.prototype; proto.at = function () {}; console.log(Foo);',
+    'function on(o, k, f) { o.addEventListener(k, f); } on(window, "scroll", function () {}); on(window, "focus", console.log);',
+    'function has(o, k) { return k in o; } console.log(has(Array.prototype, "at"));',
   ])('detects nothing in %s', (code) => {
     expect(detectPolyfills(bundle(code))).toEqual(new Set());
   });
@@ -145,6 +159,17 @@ describe('detectPolyfills with shims', () => {
       var root = window;
       function request(root) { root.fetch = function () {}; }
       request({});
+    `;
+
+    expect(detectPolyfills(source)).toEqual(new Set());
+  });
+
+  it('detects nothing through a variable which shadows an alias', () => {
+    const source = `
+      (function (root) {
+        function request() { var root = {}; root.fetch = function () {}; }
+        request();
+      })(self);
     `;
 
     expect(detectPolyfills(source)).toEqual(new Set());
