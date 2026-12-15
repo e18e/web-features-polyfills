@@ -3,11 +3,11 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { parse, Lang } from '@ast-grep/napi';
 import { features } from 'web-features';
-import { findExportCalls } from '../export-calls.js';
-import type { ExportCall } from '../export-calls.js';
+import { findExportCalls } from '../core-js.js';
+import type { ExportCall } from '../core-js.js';
 import type { CoreJsPolyfill } from '../types.js';
 
-const OUTPUT = new URL('../../src/core-js.ts', import.meta.url);
+const OUTPUT = new URL('../../src/core-js-lookups.ts', import.meta.url);
 
 const require = createRequire(import.meta.url);
 const modulesDir = path.join(
