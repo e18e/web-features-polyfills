@@ -123,6 +123,29 @@ function calledFunctionOf(call: SgNode): SgNode | undefined {
   return fn && isFunction(fn) ? fn : undefined;
 }
 
+const isFunctionLike = (node: SgNode): boolean =>
+  isFunction(node) || node.is('class') || node.is('identifier');
+
+// Whether a function has its own variable or parameter called `name`
+function declares(fn: SgNode, name: string): boolean {
+  const named = (node: SgNode | null): boolean =>
+    node?.is('identifier') === true && node.text() === name;
+  if (named(fn.field('parameter'))) return true;
+  if (expressionsOf(fn.field('parameters')).some(named)) return true;
+  return fn
+    .findAll({
+      rule: {
+        any: [
+          { kind: 'variable_declarator' },
+          { kind: 'function_declaration' },
+          { kind: 'class_declaration' },
+        ],
+        has: { field: 'name', regex: `^${oneOf([name])}$` },
+      },
+    })
+    .some((node) => scopeOf(node)?.id() === fn.id());
+}
+
 const LOGICAL = new Set(['||', '&&', '??']);
 
 // The expressions which `node` can evaluate to, e.g. `self` and `global` for
@@ -252,15 +275,23 @@ export function detectShims(root: SgNode): Set<string> {
     scopes.set(scope?.id(), { node, aliases: aliases.set(name.text(), path) });
     aliasNames.add(name.text());
   };
+  // The path which `name` stands for where `node` is, looking outwards through
+  // the functions around it until one declares the name as something else
+  const aliasOf = (node: SgNode, name: string): string[] | undefined => {
+    for (const scope of [...node.ancestors().filter(isFunction), undefined]) {
+      const path = scopes.get(scope?.id())?.aliases.get(name);
+      if (path) return path;
+      if (scope && declares(scope, name)) return undefined;
+    }
+    return undefined;
+  };
   // The names of a member access once its alias is replaced, e.g.
   // `['Element', 'prototype', 'closest']` for `proto.closest`
   const resolve = (node: SgNode | null): string[] | undefined => {
     const path = pathOf(node);
     const [name, ...rest] = path ?? [];
     if (!node || name === undefined) return path;
-    const aliased = aliasNames.has(name)
-      ? scopes.get(scopeOf(node)?.id())?.aliases.get(name)
-      : undefined;
+    const aliased = aliasNames.has(name) ? aliasOf(node, name) : undefined;
     if (aliased) return [...aliased, ...rest];
     return declared.has(name) ? undefined : path;
   };
@@ -317,7 +348,17 @@ export function detectShims(root: SgNode): Set<string> {
     if (!fn || !target || !members) continue;
     const name = fn.is('identifier') ? fn.text() : keyOf(fn);
     if (members.is('string')) {
-      if (name === 'defineProperty') add(target, unquote(members.text()));
+      const key = unquote(members.text());
+      const value = expressionsOf(node.field('arguments'))[2];
+      // `define(Array.prototype, 'at', function () {})`. On a global object
+      // only constructors count, since `on(window, 'scroll', handler)` looks
+      // the same
+      const isDefinition =
+        name === 'defineProperty' ||
+        (value !== undefined &&
+          isFunctionLike(value) &&
+          (!isGlobalObject(target) || /^[A-Z]/.test(key)));
+      if (isDefinition) add(target, key);
       continue;
     }
     // A helper given a global object could be anything, e.g.
