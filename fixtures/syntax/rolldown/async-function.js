@@ -1,0 +1,36 @@
+// \0@oxc-project+runtime@0.160.0/helpers/esm/asyncToGenerator.js
+function asyncGeneratorStep(n, t, e, r, o, a, c) {
+	try {
+		var i = n[a](c), u = i.value;
+	} catch (n) {
+		e(n);
+		return;
+	}
+	i.done ? t(u) : Promise.resolve(u).then(r, o);
+}
+function _asyncToGenerator(n) {
+	return function() {
+		var t = this, e = arguments;
+		return new Promise(function(r, o) {
+			var a = n.apply(t, e);
+			function _next(n) {
+				asyncGeneratorStep(a, r, o, _next, _throw, "next", n);
+			}
+			function _throw(n) {
+				asyncGeneratorStep(a, r, o, _next, _throw, "throw", n);
+			}
+			_next(void 0);
+		});
+	};
+}
+// fixtures/syntax/source/async-function.js
+function load(_x) {
+	return _load.apply(this, arguments);
+}
+function _load() {
+	_load = _asyncToGenerator(function* (url) {
+		return (yield fetch(url)).body;
+	});
+	return _load.apply(this, arguments);
+}
+export { load };

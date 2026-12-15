@@ -1,116 +1,54 @@
+import { readFileSync } from 'node:fs';
 import { buildSync } from 'esbuild';
-import { rolldown } from 'rolldown';
 import { describe, expect, it } from 'vitest';
 import { detectPolyfills } from './main.js';
 
-function esbuild(contents: string, target: string): string {
+const fixture = (file: string): string =>
+  readFileSync(new URL(`../fixtures/syntax/${file}`, import.meta.url), 'utf8');
+
+function bundle(contents: string): string {
   const { outputFiles } = buildSync({
     stdin: { contents, resolveDir: process.cwd() },
     bundle: true,
     format: 'esm',
     minify: true,
-    target,
+    target: 'es2015',
     write: false,
   });
   return outputFiles.map((file) => file.text).join('');
 }
 
-// The bundler behind tsdown and Vite
-async function bundleWithRolldown(
-  contents: string,
-  target: string,
-  minify = true,
-): Promise<string> {
-  const bundle = await rolldown({
-    input: 'entry',
-    plugins: [
-      {
-        name: 'entry',
-        resolveId: (id) =>
-          id === 'entry' ? `${process.cwd()}/entry.js` : null,
-        load: (id) => (id.endsWith('/entry.js') ? contents : null),
-      },
-    ],
-    transform: { target },
-  });
-  const { output } = await bundle.generate({ minify });
-  await bundle.close();
-  return output
-    .map((file) => (file.type === 'chunk' ? file.code : ''))
-    .join('');
-}
-
-const SYNTAX: [code: string, featureIds: string[]][] = [
-  [
-    'export class Counter { static #start = 0; static is(counter) { return counter.#start === 0; } }',
-    ['class-syntax'],
-  ],
-  [
-    'export async function load(url) { return (await fetch(url)).body; }',
-    ['async-await'],
-  ],
-  [
-    'export async function* pages(url) { while (url) { const page = await load(url); yield page; url = page.next; } }',
-    ['async-generators'],
-  ],
-  [
-    'export async function print(stream) { for await (const chunk of stream) console.log(chunk); }',
-    ['async-await', 'async-iterators'],
-  ],
-  [
-    'export class Counter { #count = 0; get() { return this.#count; } set(count) { this.#count = count; } }',
-    ['class-syntax'],
-  ],
-  [
-    'export class Counter { #add(n) { return n + 1; } add(n) { return this.#add(n); } }',
-    ['class-syntax'],
-  ],
-  ['export const omitId = ({ id, ...rest }) => [id, rest];', ['destructuring']],
-  [
-    'export function read(file) { using handle = file.open(); return handle.read(); }',
-    ['explicit-resource-management'],
-  ],
-  ['export const merge = (a, b) => ({ ...a, id: 1, ...b });', ['spread']],
+// Lowered by `npm run generate-fixtures`
+const FIXTURES: [name: string, featureIds: string[]][] = [
+  ['async-function', ['async-await']],
+  ['async-generator', ['async-generators']],
+  ['for-await', ['async-await', 'async-iterators']],
+  ['object-rest', ['destructuring']],
+  ['object-spread', ['spread']],
+  ['private-field', ['class-syntax']],
+  ['private-method', ['class-syntax']],
+  ['static-private-field', ['class-syntax']],
+  ['using', ['explicit-resource-management']],
 ];
 
+// TypeScript lowers object spread to `Object.assign`, which is ordinary code
+const isOrdinaryCode = (tool: string, name: string): boolean =>
+  tool === 'typescript' && name === 'object-spread';
+
 describe('detectPolyfills with lowered syntax', () => {
-  it.each(SYNTAX)('detects %s lowered by esbuild', (code, featureIds) => {
-    expect(detectPolyfills(esbuild(code, 'es2015'))).toEqual(
-      new Set(featureIds),
-    );
+  describe.each(['esbuild', 'rolldown', 'typescript'])('by %s', (tool) => {
+    it.each(FIXTURES)('detects %s', (name, featureIds) => {
+      const expected = new Set(isOrdinaryCode(tool, name) ? [] : featureIds);
+
+      expect(detectPolyfills(fixture(`${tool}/${name}.js`))).toEqual(expected);
+      expect(detectPolyfills(fixture(`${tool}/${name}.min.js`))).toEqual(
+        expected,
+      );
+    });
   });
 
-  it.each(SYNTAX)(
-    'detects %s lowered by rolldown',
-    async (code, featureIds) => {
-      expect(detectPolyfills(await bundleWithRolldown(code, 'es2015'))).toEqual(
-        new Set(featureIds),
-      );
-    },
-  );
-
-  it.each(SYNTAX)(
-    'detects %s lowered by rolldown without minifying',
-    async (code, featureIds) => {
-      expect(
-        detectPolyfills(await bundleWithRolldown(code, 'es2015', false)),
-      ).toEqual(new Set(featureIds));
-    },
-  );
-
-  // TypeScript inlines the helpers of `tslib` unless `importHelpers` is set
-  it.each([
-    ['__awaiter', 'async-await'],
-    ['__asyncGenerator', 'async-generators'],
-    ['__asyncValues', 'async-iterators'],
-    ['__classPrivateFieldGet', 'class-syntax'],
-    ['__classPrivateFieldSet', 'class-syntax'],
-    ['__rest', 'destructuring'],
-    ['__disposeResources', 'explicit-resource-management'],
-  ])("detects TypeScript's %s", (helper, featureId) => {
-    const source = esbuild(`export { ${helper} } from 'tslib';`, 'esnext');
-
-    expect(detectPolyfills(source)).toEqual(new Set([featureId]));
+  it.each(FIXTURES)('detects nothing in the source of %s', (name) => {
+    expect(detectPolyfills(fixture(`source/${name}.js`))).toEqual(new Set());
   });
 
   // SWC's helpers, where they differ from the ones rolldown uses
@@ -138,13 +76,6 @@ describe('detectPolyfills with lowered syntax', () => {
     expect(detectPolyfills(source)).toEqual(new Set(['async-generators']));
   });
 
-  it.each(SYNTAX)('detects nothing in %s when it is native', async (code) => {
-    expect(detectPolyfills(esbuild(code, 'esnext'))).toEqual(new Set());
-    expect(detectPolyfills(await bundleWithRolldown(code, 'esnext'))).toEqual(
-      new Set(),
-    );
-  });
-
   it.each([
     'export function* all(lists) { for (const list of lists) yield* list; }',
     'export function run(fn) { return new Promise((resolve) => { const it = fn(); (function step(value) { const next = it.next(value); next.done ? resolve(next.value) : Promise.resolve(next.value).then(step, (error) => it.throw(error)); })(); }); }',
@@ -155,6 +86,6 @@ describe('detectPolyfills with lowered syntax', () => {
     'export function copy(source) { const target = {}; for (const key in source) if (Object.prototype.hasOwnProperty.call(source, key)) target[key] = source[key]; return target; }',
     'export class List { items = []; [Symbol.asyncIterator]() { return this; } return(value) { this.done = true; return { value }; } }',
   ])('detects nothing in %s, which lowers nothing', (code) => {
-    expect(detectPolyfills(esbuild(code, 'es2015'))).toEqual(new Set());
+    expect(detectPolyfills(bundle(code))).toEqual(new Set());
   });
 });
