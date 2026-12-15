@@ -133,6 +133,26 @@ const helpers: SyntaxHelper[] = [
       'suppressed during disposal|^using declarations can only be used',
     ),
   },
+  // `(temp = value) != null ? temp : fallback`. Without the assignment it could
+  // be handwritten, and so could `null != (temp = value)`, which is what terser
+  // makes of some code in jQuery
+  {
+    featureId: 'nullish-coalescing',
+    rule: {
+      any: [
+        { pattern: '($TEMP = $VALUE) != null ? $TEMP : $FALLBACK' },
+        { pattern: '($TEMP = $VALUE) == null ? $FALLBACK : $TEMP' },
+        {
+          pattern:
+            '($TEMP = $VALUE) !== null && $TEMP !== void 0 ? $TEMP : $FALLBACK',
+        },
+        {
+          pattern:
+            'null !== ($TEMP = $VALUE) && void 0 !== $TEMP ? $TEMP : $FALLBACK',
+        },
+      ],
+    },
+  },
   // esbuild
   {
     featureId: 'spread',

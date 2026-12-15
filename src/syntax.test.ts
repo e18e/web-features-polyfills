@@ -23,6 +23,7 @@ const FIXTURES: [name: string, featureIds: string[]][] = [
   ['async-function', ['async-await']],
   ['async-generator', ['async-generators']],
   ['for-await', ['async-await', 'async-iterators']],
+  ['nullish-coalescing', ['nullish-coalescing']],
   ['object-rest', ['destructuring']],
   ['object-spread', ['spread']],
   ['private-field', ['class-syntax']],
@@ -76,6 +77,18 @@ describe('detectPolyfills with lowered syntax', () => {
     expect(detectPolyfills(source)).toEqual(new Set(['spread']));
   });
 
+  it("detects TypeScript's nullish coalescing once terser reorders it", () => {
+    const source = 'null!==(e=user.name)&&void 0!==e?e:"anonymous";';
+
+    expect(detectPolyfills(source)).toEqual(new Set(['nullish-coalescing']));
+  });
+
+  it('detects nothing in code from jQuery which terser minified', () => {
+    const source = 'var n;return null==(n=i.value)?"":n;';
+
+    expect(detectPolyfills(source)).toEqual(new Set());
+  });
+
   it("detects esbuild's async generators once terser inlines the symbol", () => {
     const source =
       'h[a="asyncIterator",(l=Symbol[a])?l:Symbol.for("Symbol."+a)]=()=>h;';
@@ -89,6 +102,8 @@ describe('detectPolyfills with lowered syntax', () => {
     'export function reset(state, defaults, kept) { for (const key in defaults) if (kept.indexOf(key) === -1) state[key] = defaults[key]; }',
     'export function pick(source, keys) { const picked = {}; for (const key in source) if (keys.indexOf(key) !== -1) picked[key] = source[key]; return picked; }',
     'export const link = (h, a, b, c, d, e) => h("a", { rel: "next" }, a, b, c, d, e);',
+    'export const nameOf = (name) => name != null ? name : "anonymous";',
+    'export const nameOf = (user) => { const name = user.name; return name == null ? "anonymous" : name; };',
     'export const links = (h, a, b, c) => h("p", null, "next", a, b, "more", c);',
     'export function extend(a, b) { for (const key in b || (b = {})) if (Object.prototype.hasOwnProperty.call(b, key)) a[key] = b[key]; return a; }',
     'export function setAll(node, props, set) { for (const key in props || (props = {})) set(node, key, props[key]); }',
