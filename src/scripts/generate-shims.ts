@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { features } from 'web-features';
 
-const OUTPUT = new URL('../../src/shims.ts', import.meta.url);
+const OUTPUT = new URL('../../src/shims-lookups.ts', import.meta.url);
 
 const GLOBAL = 'globalThis';
 const STATIC_SUFFIX = '_static';

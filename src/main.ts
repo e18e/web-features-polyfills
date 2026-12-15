@@ -1,12 +1,12 @@
 import { parse, Lang } from '@ast-grep/napi';
 import { detectCoreJs } from './core-js.js';
-import { findShimmedFeatures } from './shim-installs.js';
+import { detectShims } from './shims.js';
 import type { Detector } from './types.js';
 
 export { coreJsPolyfills } from './core-js-lookups.js';
 export type { CoreJsPolyfill } from './types.js';
 
-const detectors: Detector[] = [detectCoreJs, findShimmedFeatures];
+const detectors: Detector[] = [detectCoreJs, detectShims];
 
 // Returns the id of every web feature polyfilled in `source`, typically the
 // output of a bundler

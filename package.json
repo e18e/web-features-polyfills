@@ -24,7 +24,7 @@
     "format": "oxfmt --write src",
     "test": "vitest run",
     "generate-core-js": "npm run build && node lib/scripts/generate-core-js.js && oxfmt --write src/core-js-lookups.ts",
-    "generate-shims": "npm run build && node lib/scripts/generate-shims.js && oxfmt --write src/shims.ts"
+    "generate-shims": "npm run build && node lib/scripts/generate-shims.js && oxfmt --write src/shims-lookups.ts"
   },
   "keywords": [],
   "author": "e18e Contributors (https://github.com/e18e)",
