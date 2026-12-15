@@ -108,6 +108,7 @@ describe('detectPolyfills with shims', () => {
       '(function (root) { root.AbortController = class {}; })(typeof self < "u" ? self : global);',
       'aborting',
     ],
+    ['(root => { root.fetch = function () {}; })(self);', 'fetch'],
     [
       'var root = (function () { if (typeof self < "u") return self; return window; })(); root.Promise = function () {};',
       'promise',

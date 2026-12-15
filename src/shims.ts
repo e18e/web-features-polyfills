@@ -151,6 +151,13 @@ function resultsOf(node: SgNode | null): SgNode[] {
 
 const GLOBAL_OBJECT = `\\b(?:${[...GLOBAL_OBJECTS].join('|')})\\b`;
 
+// The kinds of function which can be called in place, e.g. `(function () {})()`
+const IIFE_FUNCTIONS = [
+  { kind: 'function_expression' },
+  { kind: 'arrow_function' },
+  { kind: 'generator_function' },
+];
+
 // Detects the features of built-in members which `root` installs by hand, e.g.
 // `Array.prototype.at = ...`, `Object.defineProperty(globalThis, 'fetch', ...)`
 // or `define(Array.prototype, { at: ... })`
@@ -178,7 +185,22 @@ export function detectShims(root: SgNode): Set<string> {
         // `(function (root) { ... })(self)`
         {
           kind: 'call_expression',
-          has: { field: 'arguments', regex: GLOBAL_OBJECT },
+          // `all` runs in order, so the cheap check on the callee runs first
+          all: [
+            {
+              has: {
+                field: 'function',
+                any: [
+                  ...IIFE_FUNCTIONS,
+                  {
+                    kind: 'parenthesized_expression',
+                    has: { any: IIFE_FUNCTIONS },
+                  },
+                ],
+              },
+            },
+            { has: { field: 'arguments', regex: GLOBAL_OBJECT } },
+          ],
         },
         // `var self = this` or `class Node {}`
         {
@@ -276,7 +298,11 @@ export function detectShims(root: SgNode): Set<string> {
     }
     const called = calledFunctionOf(node);
     if (called) {
-      const parameters = expressionsOf(called.field('parameters'));
+      // `root => {}` has a lone `parameter` rather than `parameters`
+      const lone = called.field('parameter');
+      const parameters = lone
+        ? [lone]
+        : expressionsOf(called.field('parameters'));
       const values = expressionsOf(node.field('arguments'));
       for (const [index, parameter] of parameters.entries()) {
         if (canBeGlobalObject(values[index] ?? null)) {
