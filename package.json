@@ -24,7 +24,8 @@
     "format": "oxfmt --write src",
     "test": "vitest run",
     "generate-core-js": "npm run build && node lib/scripts/generate-core-js.js && oxfmt --write src/core-js-lookups.ts",
-    "generate-shims": "npm run build && node lib/scripts/generate-shims.js && oxfmt --write src/shims-lookups.ts"
+    "generate-shims": "npm run build && node lib/scripts/generate-shims.js && oxfmt --write src/shims-lookups.ts",
+    "generate-fixtures": "npm run build && node lib/scripts/generate-fixtures.js"
   },
   "keywords": [],
   "author": "e18e Contributors (https://github.com/e18e)",
@@ -47,6 +48,7 @@
     "esbuild": "^0.28.2",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
+    "rolldown": "^1.3.4",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "web-features": "^3.49.0"

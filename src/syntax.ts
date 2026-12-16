@@ -1,0 +1,180 @@
+import type { Rule, SgNode } from '@ast-grep/napi';
+
+// Code which a build tool adds to a bundle when it lowers modern syntax
+interface SyntaxHelper {
+  featureId: string;
+  rule: Rule;
+}
+
+const contains = (rule: Rule): Rule => ({ has: { stopBy: 'end', ...rule } });
+
+// The text of a string or a template literal, since some minifiers turn one
+// into the other
+const text = (regex: string): Rule => ({ kind: 'string_fragment', regex });
+
+const FUNCTION: Rule = {
+  any: [
+    { kind: 'function_declaration' },
+    { kind: 'function_expression' },
+    { kind: 'arrow_function' },
+  ],
+};
+
+// Matches a node whose closest function matches `rule`
+const inFunction = (rule: Rule): Rule => ({
+  inside: { stopBy: FUNCTION, all: [FUNCTION, rule] },
+});
+
+// Minifiers rename helpers such as `__awaiter`, so these rely on what is left:
+// messages, property names and how variables are used
+const helpers: SyntaxHelper[] = [
+  // esbuild and TypeScript
+  {
+    featureId: 'async-await',
+    rule: { pattern: '($GENERATOR = $GENERATOR.apply($$$)).next()' },
+  },
+  // Babel, Oxc and SWC
+  {
+    featureId: 'async-await',
+    rule: {
+      ...text('^next$'),
+      // The string, then the arguments, then the call
+      inside: {
+        nthChild: 6,
+        inside: {
+          inside: {
+            pattern:
+              '$STEP($GENERATOR, $RESOLVE, $REJECT, $NEXT, $THROW, $KEY, $ARG)',
+          },
+        },
+      },
+    },
+  },
+  // esbuild
+  {
+    featureId: 'async-generators',
+    rule: {
+      pattern: '$ITERATOR[$KEY] = () => $ITERATOR',
+      ...contains(text('^asyncIterator$')),
+    },
+  },
+  // TypeScript
+  {
+    featureId: 'async-generators',
+    rule: { pattern: '$QUEUE.push([$KEY, $ARG, $RESOLVE, $REJECT]) > 1' },
+  },
+  // Babel, Oxc and SWC
+  {
+    featureId: 'async-generators',
+    rule: {
+      any: [
+        { pattern: 'this.return = void 0' },
+        { pattern: 'this.return = undefined' },
+        { pattern: 'this["return"] = void 0' },
+      ],
+    },
+  },
+  // esbuild
+  {
+    featureId: 'async-iterators',
+    rule: {
+      pattern:
+        '($METHOD = $OBJECT[$SYMBOL($NAME)]) ? $METHOD.call($OBJECT) : $SYNC',
+      ...contains(text('^asyncIterator$')),
+    },
+  },
+  // TypeScript, whose helper for async generators has the same message
+  {
+    featureId: 'async-iterators',
+    rule: {
+      all: [
+        text('^Symbol\\.asyncIterator is not defined'),
+        inFunction(
+          contains({ pattern: '$METHODS[$KEY] = $SOURCE[$KEY] && $CALL' }),
+        ),
+      ],
+    },
+  },
+  // Babel, Oxc and SWC
+  {
+    featureId: 'async-iterators',
+    rule: text('^Object is not async iterable'),
+  },
+  {
+    featureId: 'class-syntax',
+    rule: text(
+      'same private (?:member|elements)|private member (?:from|to) an object|private field on non-instance|^Private element is not present',
+    ),
+  },
+  // A loop which copies the other own properties into a new object
+  {
+    featureId: 'destructuring',
+    rule: {
+      kind: 'for_in_statement',
+      all: [
+        contains({ pattern: '$HAS_OWN.call($SOURCE, $KEY)' }),
+        contains({ pattern: '$EXCLUDED.indexOf($KEY)' }),
+        contains({ pattern: '$REST[$KEY] = $SOURCE[$KEY]' }),
+        inFunction(
+          contains({
+            kind: 'variable_declarator',
+            all: [
+              { has: { field: 'name', pattern: '$REST' } },
+              { has: { field: 'value', kind: 'object', regex: '^\\{\\}$' } },
+            ],
+          }),
+        ),
+      ],
+    },
+  },
+  {
+    featureId: 'explicit-resource-management',
+    rule: text(
+      'suppressed during disposal|^using declarations can only be used',
+    ),
+  },
+  // esbuild
+  {
+    featureId: 'spread',
+    rule: {
+      kind: 'for_in_statement',
+      all: [
+        {
+          any: [
+            { has: { field: 'right', pattern: '$SOURCE || ($SOURCE = {})' } },
+            // Oxc's minifier
+            { has: { field: 'right', pattern: '$SOURCE ||= {}' } },
+          ],
+        },
+        contains({ pattern: '$HAS_OWN.call($SOURCE, $KEY)' }),
+        contains({ pattern: '$DEFINE($TARGET, $KEY, $SOURCE[$KEY])' }),
+      ],
+    },
+  },
+  // Babel, Oxc and SWC
+  {
+    featureId: 'spread',
+    rule: {
+      any: [
+        { pattern: 'arguments[$I] != null ? arguments[$I] : {}' },
+        { pattern: 'null != arguments[$I] ? arguments[$I] : {}' },
+        { pattern: 'arguments[$I] == null ? {} : arguments[$I]' },
+      ],
+    },
+  },
+];
+
+// Detects the features of modern syntax which a build tool lowered for older
+// browsers, from the helpers it leaves in the bundle
+export function detectSyntax(root: SgNode): Set<string> {
+  const found = new Set<string>();
+  // One search for every helper, since each search walks the whole tree
+  for (const node of root.findAll({
+    rule: { any: helpers.map(({ rule }) => rule) },
+  })) {
+    for (const { featureId, rule } of helpers) {
+      if (!found.has(featureId) && node.matches({ rule })) found.add(featureId);
+    }
+  }
+  return found;
+}
