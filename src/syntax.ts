@@ -25,13 +25,14 @@ const inFunction = (rule: Rule): Rule => ({
   inside: { stopBy: FUNCTION, all: [FUNCTION, rule] },
 });
 
-// Compares a value with null while keeping it in a variable
+// Compares a value with null while keeping it in a variable. TypeScript uses
+// `===`, always with a second check for undefined
 const NULL_CHECK: Rule = {
   any: [
     { pattern: '($TEMP = $VALUE) == null' },
     { pattern: 'null == ($TEMP = $VALUE)' },
-    { pattern: '($TEMP = $VALUE) === null' },
-    { pattern: 'null === ($TEMP = $VALUE)' },
+    { pattern: '($TEMP = $VALUE) === null || $TEMP === void 0' },
+    { pattern: 'null === ($TEMP = $VALUE) || void 0 === $TEMP' },
   ],
 };
 

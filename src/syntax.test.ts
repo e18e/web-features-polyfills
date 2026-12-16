@@ -118,6 +118,7 @@ describe('detectPolyfills with lowered syntax', () => {
     'export const link = (h, a, b, c, d, e) => h("a", { rel: "next" }, a, b, c, d, e);',
     'export const nameOf = (user) => user == null ? undefined : user.name;',
     'export function idOf(url) { let match; return (match = /id=(.+)/.exec(url)) === null ? "" : match[1]; }',
+    'export function idOf(url) { let match; return (match = /id=(.+)/.exec(url)) === null ? undefined : match[1]; }',
     'export const nameOf = (name) => name != null ? name : "anonymous";',
     'export const nameOf = (user) => { const name = user.name; return name == null ? "anonymous" : name; };',
     'export const links = (h, a, b, c) => h("p", null, "next", a, b, "more", c);',
