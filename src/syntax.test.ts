@@ -26,6 +26,7 @@ const FIXTURES: [name: string, featureIds: string[]][] = [
   ['nullish-coalescing', ['nullish-coalescing']],
   ['object-rest', ['destructuring']],
   ['object-spread', ['spread']],
+  ['optional-chaining', ['object-object']],
   ['private-field', ['class-syntax']],
   ['private-method', ['class-syntax']],
   ['static-private-field', ['class-syntax']],
@@ -77,16 +78,29 @@ describe('detectPolyfills with lowered syntax', () => {
     expect(detectPolyfills(source)).toEqual(new Set(['spread']));
   });
 
+  it("detects TypeScript's optional chaining once terser reorders it", () => {
+    const source = 'null===(e=user.address)||void 0===e?void 0:e.city;';
+
+    expect(detectPolyfills(source)).toEqual(new Set(['object-object']));
+  });
+
+  it("detects esbuild's optional chaining once terser reorders it", () => {
+    const source = 'null==(e=user.address)?void 0:e.city;';
+
+    expect(detectPolyfills(source)).toEqual(new Set(['object-object']));
+  });
+
   it("detects TypeScript's nullish coalescing once terser reorders it", () => {
     const source = 'null!==(e=user.name)&&void 0!==e?e:"anonymous";';
 
     expect(detectPolyfills(source)).toEqual(new Set(['nullish-coalescing']));
   });
 
-  it('detects nothing in code from jQuery which terser minified', () => {
-    const source = 'var n;return null==(n=i.value)?"":n;';
-
-    expect(detectPolyfills(source)).toEqual(new Set());
+  it.each([
+    'var n;return null==(n=i.value)?"":n;',
+    'var r;return null==(r=e.getAttribute(t))?void 0:r;',
+  ])('detects nothing in %s, from jQuery which terser minified', (code) => {
+    expect(detectPolyfills(code)).toEqual(new Set());
   });
 
   it("detects esbuild's async generators once terser inlines the symbol", () => {
@@ -102,6 +116,8 @@ describe('detectPolyfills with lowered syntax', () => {
     'export function reset(state, defaults, kept) { for (const key in defaults) if (kept.indexOf(key) === -1) state[key] = defaults[key]; }',
     'export function pick(source, keys) { const picked = {}; for (const key in source) if (keys.indexOf(key) !== -1) picked[key] = source[key]; return picked; }',
     'export const link = (h, a, b, c, d, e) => h("a", { rel: "next" }, a, b, c, d, e);',
+    'export const nameOf = (user) => user == null ? undefined : user.name;',
+    'export function idOf(url) { let match; return (match = /id=(.+)/.exec(url)) === null ? "" : match[1]; }',
     'export const nameOf = (name) => name != null ? name : "anonymous";',
     'export const nameOf = (user) => { const name = user.name; return name == null ? "anonymous" : name; };',
     'export const links = (h, a, b, c) => h("p", null, "next", a, b, "more", c);',
