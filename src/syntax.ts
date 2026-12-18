@@ -25,6 +25,17 @@ const inFunction = (rule: Rule): Rule => ({
   inside: { stopBy: FUNCTION, all: [FUNCTION, rule] },
 });
 
+// Compares a value with null while keeping it in a variable. TypeScript uses
+// `===`, always with a second check for undefined
+const NULL_CHECK: Rule = {
+  any: [
+    { pattern: '($TEMP = $VALUE) == null' },
+    { pattern: 'null == ($TEMP = $VALUE)' },
+    { pattern: '($TEMP = $VALUE) === null || $TEMP === void 0' },
+    { pattern: 'null === ($TEMP = $VALUE) || void 0 === $TEMP' },
+  ],
+};
+
 // Minifiers rename helpers such as `__awaiter`, so these rely on what is left:
 // messages, property names and how variables are used
 const helpers: SyntaxHelper[] = [
@@ -132,6 +143,41 @@ const helpers: SyntaxHelper[] = [
     rule: text(
       'suppressed during disposal|^using declarations can only be used',
     ),
+  },
+  // `(temp = value) != null ? temp : fallback`. Without the assignment it could
+  // be handwritten, and so could `null != (temp = value)`, which is what terser
+  // makes of some code in jQuery
+  {
+    featureId: 'nullish-coalescing',
+    rule: {
+      any: [
+        { pattern: '($TEMP = $VALUE) != null ? $TEMP : $FALLBACK' },
+        { pattern: '($TEMP = $VALUE) == null ? $FALLBACK : $TEMP' },
+        {
+          pattern:
+            '($TEMP = $VALUE) !== null && $TEMP !== void 0 ? $TEMP : $FALLBACK',
+        },
+        {
+          pattern:
+            'null !== ($TEMP = $VALUE) && void 0 !== $TEMP ? $TEMP : $FALLBACK',
+        },
+      ],
+    },
+  },
+  // Optional chaining, e.g. `(temp = value) == null ? void 0 : temp.key`. A chain
+  // can share one condition, e.g. `(temp = a) == null || (temp = temp.b) == null`
+  {
+    featureId: 'object-object',
+    rule: {
+      kind: 'ternary_expression',
+      all: [
+        { has: { field: 'consequence', pattern: 'void 0' } },
+        {
+          has: { field: 'condition', any: [NULL_CHECK, contains(NULL_CHECK)] },
+        },
+        { has: { field: 'alternative', ...contains({ pattern: '$TEMP' }) } },
+      ],
+    },
   },
   // esbuild
   {
