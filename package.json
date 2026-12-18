@@ -55,6 +55,8 @@
     "@ast-grep/napi": "^0.51.3"
   },
   "allowScripts": {
-    "fsevents@2.3.3": true
+    "fsevents@2.3.3": true,
+    "esbuild@0.28.2": true,
+    "core-js@3.51.0": false
   }
 }
