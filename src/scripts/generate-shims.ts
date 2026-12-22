@@ -23,12 +23,17 @@ const SETTABLE_WINDOW_MEMBERS = new Set([
   'status',
 ]);
 
-const shims = new Map<string, Map<string, string>>();
+const shims = new Map<string, Map<string, [string, string]>>();
 
-function add(target: string, key: string, featureId: string): void {
+function add(
+  target: string,
+  key: string,
+  featureId: string,
+  compatKey: string,
+): void {
   if (!NAME.test(target) || !NAME.test(key)) return;
-  const members = shims.get(target) ?? new Map<string, string>();
-  if (!members.has(key)) members.set(key, featureId);
+  const members = shims.get(target) ?? new Map<string, [string, string]>();
+  if (!members.has(key)) members.set(key, [featureId, compatKey]);
   shims.set(target, members);
 }
 
@@ -42,7 +47,7 @@ for (const namespace of NAMESPACES) {
         .split('.');
       if (!target || rest.length > 0) continue;
       if (!member) {
-        add(GLOBAL, target, featureId);
+        add(GLOBAL, target, featureId, compatKey);
         continue;
       }
       const key = member.endsWith(STATIC_SUFFIX)
@@ -50,10 +55,10 @@ for (const namespace of NAMESPACES) {
         : member;
       // `Array.Array` is the constructor, which the global covers
       if (key === target) continue;
-      add(target, key, featureId);
+      add(target, key, featureId, compatKey);
       // Members of `Window` are globals, e.g. `requestIdleCallback`
       if (target === 'Window' && !SETTABLE_WINDOW_MEMBERS.has(key)) {
-        add(GLOBAL, key, featureId);
+        add(GLOBAL, key, featureId, compatKey);
       }
     }
   }
@@ -73,7 +78,11 @@ const sorted = Object.fromEntries(
 writeFileSync(
   OUTPUT,
   `// Members of built-ins which a shim can install, by target then key, mapped
-// to the web feature they belong to. Globals are members of \`${GLOBAL}\`.
-export const shims: Record<string, Record<string, string>> = ${JSON.stringify(sorted)};
+// to the web feature they belong to and their compat key. Globals are members
+// of \`${GLOBAL}\`.
+export const shims: Record<
+  string,
+  Record<string, readonly [featureId: string, compatKey: string]>
+> = ${JSON.stringify(sorted)} as const;
 `,
 );

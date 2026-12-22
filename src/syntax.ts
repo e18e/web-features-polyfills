@@ -1,8 +1,11 @@
 import type { Rule, SgNode } from '@ast-grep/napi';
+import { addPolyfill } from './polyfills.js';
+import type { Polyfills } from './types.js';
 
 // Code which a build tool adds to a bundle when it lowers modern syntax
 interface SyntaxHelper {
   featureId: string;
+  compatKeys: string[];
   rule: Rule;
 }
 
@@ -36,17 +39,30 @@ const NULL_CHECK: Rule = {
   ],
 };
 
+const ASYNC_FUNCTIONS = [
+  'javascript.statements.async_function',
+  'javascript.operators.async_function',
+];
+const ASYNC_GENERATORS = [
+  'javascript.statements.async_generator_function',
+  'javascript.operators.async_generator_function',
+  'javascript.functions.method_definitions.async_generator_methods',
+];
+const FOR_AWAIT = ['javascript.statements.for_await_of'];
+
 // Minifiers rename helpers such as `__awaiter`, so these rely on what is left:
 // messages, property names and how variables are used
 const helpers: SyntaxHelper[] = [
   // esbuild and TypeScript
   {
     featureId: 'async-await',
+    compatKeys: ASYNC_FUNCTIONS,
     rule: { pattern: '($GENERATOR = $GENERATOR.apply($$$)).next()' },
   },
   // Babel, Oxc and SWC
   {
     featureId: 'async-await',
+    compatKeys: ASYNC_FUNCTIONS,
     rule: {
       ...text('^next$'),
       // The string, then the arguments, then the call
@@ -64,6 +80,7 @@ const helpers: SyntaxHelper[] = [
   // esbuild
   {
     featureId: 'async-generators',
+    compatKeys: ASYNC_GENERATORS,
     rule: {
       pattern: '$ITERATOR[$KEY] = () => $ITERATOR',
       ...contains(text('^asyncIterator$')),
@@ -72,11 +89,13 @@ const helpers: SyntaxHelper[] = [
   // TypeScript
   {
     featureId: 'async-generators',
+    compatKeys: ASYNC_GENERATORS,
     rule: { pattern: '$QUEUE.push([$KEY, $ARG, $RESOLVE, $REJECT]) > 1' },
   },
   // Babel, Oxc and SWC
   {
     featureId: 'async-generators',
+    compatKeys: ASYNC_GENERATORS,
     rule: {
       any: [
         { pattern: 'this.return = void 0' },
@@ -88,6 +107,7 @@ const helpers: SyntaxHelper[] = [
   // esbuild
   {
     featureId: 'async-iterators',
+    compatKeys: FOR_AWAIT,
     rule: {
       pattern:
         '($METHOD = $OBJECT[$SYMBOL($NAME)]) ? $METHOD.call($OBJECT) : $SYNC',
@@ -97,6 +117,7 @@ const helpers: SyntaxHelper[] = [
   // TypeScript, whose helper for async generators has the same message
   {
     featureId: 'async-iterators',
+    compatKeys: FOR_AWAIT,
     rule: {
       all: [
         text('^Symbol\\.asyncIterator is not defined'),
@@ -109,10 +130,15 @@ const helpers: SyntaxHelper[] = [
   // Babel, Oxc and SWC
   {
     featureId: 'async-iterators',
+    compatKeys: FOR_AWAIT,
     rule: text('^Object is not async iterable'),
   },
   {
     featureId: 'class-syntax',
+    compatKeys: [
+      'javascript.classes.private_class_fields',
+      'javascript.classes.private_class_methods',
+    ],
     rule: text(
       'same private (?:member|elements)|private member (?:from|to) an object|private field on non-instance|^Private element is not present',
     ),
@@ -120,6 +146,7 @@ const helpers: SyntaxHelper[] = [
   // A loop which copies the other own properties into a new object
   {
     featureId: 'destructuring',
+    compatKeys: ['javascript.operators.destructuring.rest_in_objects'],
     rule: {
       kind: 'for_in_statement',
       all: [
@@ -140,6 +167,10 @@ const helpers: SyntaxHelper[] = [
   },
   {
     featureId: 'explicit-resource-management',
+    compatKeys: [
+      'javascript.statements.using',
+      'javascript.statements.await_using',
+    ],
     rule: text(
       'suppressed during disposal|^using declarations can only be used',
     ),
@@ -149,6 +180,7 @@ const helpers: SyntaxHelper[] = [
   // makes of some code in jQuery
   {
     featureId: 'nullish-coalescing',
+    compatKeys: ['javascript.operators.nullish_coalescing'],
     rule: {
       any: [
         { pattern: '($TEMP = $VALUE) != null ? $TEMP : $FALLBACK' },
@@ -168,6 +200,7 @@ const helpers: SyntaxHelper[] = [
   // can share one condition, e.g. `(temp = a) == null || (temp = temp.b) == null`
   {
     featureId: 'object-object',
+    compatKeys: ['javascript.operators.optional_chaining'],
     rule: {
       kind: 'ternary_expression',
       all: [
@@ -182,6 +215,7 @@ const helpers: SyntaxHelper[] = [
   // esbuild
   {
     featureId: 'spread',
+    compatKeys: ['javascript.operators.spread.spread_in_object_literals'],
     rule: {
       kind: 'for_in_statement',
       all: [
@@ -200,6 +234,7 @@ const helpers: SyntaxHelper[] = [
   // Babel, Oxc and SWC
   {
     featureId: 'spread',
+    compatKeys: ['javascript.operators.spread.spread_in_object_literals'],
     rule: {
       any: [
         { pattern: 'arguments[$I] != null ? arguments[$I] : {}' },
@@ -212,14 +247,17 @@ const helpers: SyntaxHelper[] = [
 
 // Detects the features of modern syntax which a build tool lowered for older
 // browsers, from the helpers it leaves in the bundle
-export function detectSyntax(root: SgNode): Set<string> {
-  const found = new Set<string>();
+export function detectSyntax(root: SgNode): Polyfills {
+  const found: Polyfills = new Map();
   // One search for every helper, since each search walks the whole tree
   for (const node of root.findAll({
     rule: { any: helpers.map(({ rule }) => rule) },
   })) {
-    for (const { featureId, rule } of helpers) {
-      if (!found.has(featureId) && node.matches({ rule })) found.add(featureId);
+    for (const { featureId, compatKeys, rule } of helpers) {
+      if (found.has(featureId) || !node.matches({ rule })) continue;
+      for (const compatKey of compatKeys) {
+        addPolyfill(found, featureId, compatKey);
+      }
     }
   }
   return found;

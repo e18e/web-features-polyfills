@@ -1,5 +1,7 @@
 import type { SgNode } from '@ast-grep/napi';
 import { coreJsPolyfills } from './core-js-lookups.js';
+import { addPolyfill } from './polyfills.js';
+import type { CoreJsPolyfill, Polyfills } from './types.js';
 
 // What a core-js export helper call installs: methods on `target`, or globals
 // when `target` is missing
@@ -50,14 +52,13 @@ export function findExportCalls(root: SgNode): ExportCall[] {
 const exportKey = (target: string | undefined, key: string): string =>
   `${target ?? 'globalThis'}.${key}`;
 
-const featureByExport = new Map<string, string>();
-const featuresByModule = new Map<string, string[]>();
-for (const { module, featureId, target, key } of coreJsPolyfills) {
-  featureByExport.set(exportKey(target, key), featureId);
-  featuresByModule.set(module, [
-    ...(featuresByModule.get(module) ?? []),
-    featureId,
-  ]);
+const polyfillByExport = new Map<string, CoreJsPolyfill>();
+const polyfillsByModule = new Map<string, CoreJsPolyfill[]>();
+for (const polyfill of coreJsPolyfills) {
+  const { module, target, key } = polyfill;
+  polyfillByExport.set(exportKey(target, key), polyfill);
+  const existing = polyfillsByModule.get(module) ?? [];
+  polyfillsByModule.set(module, [...existing, polyfill]);
 }
 
 // An unbundled import of a core-js module, e.g.
@@ -66,20 +67,21 @@ for (const { module, featureId, target, key } of coreJsPolyfills) {
 const MODULE_IMPORT = /^["']core-js\/modules\/([\w.-]+?)(?:\.js)?["']$/;
 
 // Detects features polyfilled by core-js, bundled or not
-export function detectCoreJs(root: SgNode): Set<string> {
-  const found = new Set<string>();
+export function detectCoreJs(root: SgNode): Polyfills {
+  const found: Polyfills = new Map();
   for (const { target, keys } of findExportCalls(root)) {
     for (const key of keys) {
-      const featureId = featureByExport.get(exportKey(target, key));
-      if (featureId) found.add(featureId);
+      const polyfill = polyfillByExport.get(exportKey(target, key));
+      if (polyfill) addPolyfill(found, polyfill.featureId, polyfill.compatKey);
     }
   }
   for (const string of root.findAll({
     rule: { kind: 'string', regex: 'core-js/modules/' },
   })) {
     const module = MODULE_IMPORT.exec(string.text())?.[1];
-    for (const featureId of featuresByModule.get(module ?? '') ?? []) {
-      found.add(featureId);
+    const polyfillsForModule = polyfillsByModule.get(module ?? '') ?? [];
+    for (const { featureId, compatKey } of polyfillsForModule) {
+      addPolyfill(found, featureId, compatKey);
     }
   }
   return found;
