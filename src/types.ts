@@ -1,7 +1,9 @@
 import type { SgNode } from '@ast-grep/napi';
 
 // The compat keys polyfilled in a source, by the id of the web feature each
-// belongs to, e.g. `object-object` → `javascript.operators.optional_chaining`
+// belongs to, e.g. `object-object` → `javascript.operators.optional_chaining`.
+// For lowered syntax the keys are candidates, at least one of which was lowered,
+// since build tools share helpers between forms, e.g. private fields and methods
 export type Polyfills = Map<string, Set<string>>;
 
 export type Detector = (root: SgNode) => Polyfills;
