@@ -137,6 +137,13 @@ describe('detectPolyfills with shims', () => {
       'structured-clone',
       'api.structuredClone',
     ],
+    ['Response.json = function () {};', 'fetch', 'api.Response.json_static'],
+    ['Response.prototype.json = function () {};', 'fetch', 'api.Response.json'],
+    [
+      'Array.from = function () {};',
+      'array-from',
+      'javascript.builtins.Array.from',
+    ],
     [
       `${DEFINE} define(Array.prototype, { at() {} });`,
       'array-at',
@@ -206,6 +213,7 @@ describe('detectPolyfills with shims', () => {
     'const api = {}; api.fetch = function () {}; console.log(api);',
     'export const Promise = globalThis.Promise; export const at = [].at;',
     'Array.prototype.notAFeature = function () {};',
+    'URL.prototype.canParse = function () {};',
     'window.location = "/login"; window.name = "popup"; window.opener = null;',
     'var api = (function () { function page() { return window; } return { page }; })(); api.fetch = function () {};',
     'class Foo {} var proto = Foo.prototype; proto.at = function () {}; console.log(Foo);',

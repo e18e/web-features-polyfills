@@ -6,6 +6,7 @@ import type { Polyfills } from './types.js';
 const GLOBAL = 'globalThis';
 const GLOBAL_OBJECTS = new Set([GLOBAL, 'window', 'self', 'global']);
 const PROTOTYPE = 'prototype';
+const STATIC_SUFFIX = '_static';
 
 const featuresByTarget = new Map(
   Object.entries(shims).map(([target, members]) => [
@@ -17,7 +18,11 @@ const globals =
   featuresByTarget.get(GLOBAL) ?? new Map<string, readonly [string, string]>();
 const memberKeys = new Set<string>();
 for (const members of featuresByTarget.values()) {
-  for (const key of members.keys()) memberKeys.add(key);
+  for (const key of members.keys()) {
+    memberKeys.add(
+      key.endsWith(STATIC_SUFFIX) ? key.slice(0, -STATIC_SUFFIX.length) : key,
+    );
+  }
 }
 
 const oneOf = (names: Iterable<string>): string =>
@@ -90,7 +95,12 @@ function featureOf(path: string[]): readonly [string, string] | undefined {
         ? prototypeMember
         : undefined;
   if (key === undefined || key === PROTOTYPE) return undefined;
-  return featuresByTarget.get(target)?.get(key);
+  const members = featuresByTarget.get(target);
+  // Compat keys only mark the static members of web APIs, so `Array.from` has
+  // no suffix
+  return rest.length === 1
+    ? (members?.get(`${key}${STATIC_SUFFIX}`) ?? members?.get(key))
+    : members?.get(key);
 }
 
 const FUNCTIONS = [

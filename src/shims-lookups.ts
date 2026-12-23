@@ -10,12 +10,12 @@ export const shims: Record<
     signal: ['aborting', 'api.AbortController.signal'],
   },
   AbortSignal: {
-    abort: ['aborting', 'api.AbortSignal.abort_static'],
+    abort_static: ['aborting', 'api.AbortSignal.abort_static'],
     aborted: ['aborting', 'api.AbortSignal.aborted'],
-    any: ['abortsignal-any', 'api.AbortSignal.any_static'],
+    any_static: ['abortsignal-any', 'api.AbortSignal.any_static'],
     reason: ['aborting', 'api.AbortSignal.reason'],
     throwIfAborted: ['aborting', 'api.AbortSignal.throwIfAborted'],
-    timeout: ['abortsignal-timeout', 'api.AbortSignal.timeout_static'],
+    timeout_static: ['abortsignal-timeout', 'api.AbortSignal.timeout_static'],
   },
   AbstractRange: {
     collapsed: ['selection-api', 'api.AbstractRange.collapsed'],
@@ -305,7 +305,7 @@ export const shims: Record<
     decode: ['webcodecs', 'api.AudioDecoder.decode'],
     decodeQueueSize: ['webcodecs', 'api.AudioDecoder.decodeQueueSize'],
     flush: ['webcodecs', 'api.AudioDecoder.flush'],
-    isConfigSupported: [
+    isConfigSupported_static: [
       'webcodecs',
       'api.AudioDecoder.isConfigSupported_static',
     ],
@@ -321,7 +321,7 @@ export const shims: Record<
     encode: ['webcodecs', 'api.AudioEncoder.encode'],
     encodeQueueSize: ['webcodecs', 'api.AudioEncoder.encodeQueueSize'],
     flush: ['webcodecs', 'api.AudioEncoder.flush'],
-    isConfigSupported: [
+    isConfigSupported_static: [
       'webcodecs',
       'api.AudioEncoder.isConfigSupported_static',
     ],
@@ -505,7 +505,7 @@ export const shims: Record<
   },
   BarcodeDetector: {
     detect: ['barcode', 'api.BarcodeDetector.detect'],
-    getSupportedFormats: [
+    getSupportedFormats_static: [
       'barcode',
       'api.BarcodeDetector.getSupportedFormats_static',
     ],
@@ -734,13 +734,19 @@ export const shims: Record<
     uuid: ['web-bluetooth', 'api.BluetoothRemoteGATTService.uuid'],
   },
   BluetoothUUID: {
-    canonicalUUID: ['web-bluetooth', 'api.BluetoothUUID.canonicalUUID_static'],
-    getCharacteristic: [
+    canonicalUUID_static: [
+      'web-bluetooth',
+      'api.BluetoothUUID.canonicalUUID_static',
+    ],
+    getCharacteristic_static: [
       'web-bluetooth',
       'api.BluetoothUUID.getCharacteristic_static',
     ],
-    getDescriptor: ['web-bluetooth', 'api.BluetoothUUID.getDescriptor_static'],
-    getService: ['web-bluetooth', 'api.BluetoothUUID.getService_static'],
+    getDescriptor_static: [
+      'web-bluetooth',
+      'api.BluetoothUUID.getDescriptor_static',
+    ],
+    getService_static: ['web-bluetooth', 'api.BluetoothUUID.getService_static'],
   },
   Boolean: {
     toString: ['javascript', 'javascript.builtins.Boolean.toString'],
@@ -1035,7 +1041,10 @@ export const shims: Record<
       'async-clipboard',
       'api.ClipboardItem.presentationStyle',
     ],
-    supports: ['clipboard-supports', 'api.ClipboardItem.supports_static'],
+    supports_static: [
+      'clipboard-supports',
+      'api.ClipboardItem.supports_static',
+    ],
     types: ['async-clipboard', 'api.ClipboardItem.types'],
   },
   CloseEvent: {
@@ -1060,25 +1069,25 @@ export const shims: Record<
     writable: ['compression-streams', 'api.CompressionStream.writable'],
   },
   console: {
-    assert: ['console', 'api.console.assert_static'],
-    clear: ['console', 'api.console.clear_static'],
-    count: ['console', 'api.console.count_static'],
-    countReset: ['console', 'api.console.countReset_static'],
-    debug: ['console', 'api.console.debug_static'],
-    dir: ['console', 'api.console.dir_static'],
-    dirxml: ['console', 'api.console.dirxml_static'],
-    error: ['console', 'api.console.error_static'],
-    group: ['console', 'api.console.group_static'],
-    groupCollapsed: ['console', 'api.console.groupCollapsed_static'],
-    groupEnd: ['console', 'api.console.groupEnd_static'],
-    info: ['console', 'api.console.info_static'],
-    log: ['console', 'api.console.log_static'],
-    table: ['console', 'api.console.table_static'],
-    time: ['console', 'api.console.time_static'],
-    timeEnd: ['console', 'api.console.timeEnd_static'],
-    timeLog: ['console', 'api.console.timeLog_static'],
-    trace: ['console', 'api.console.trace_static'],
-    warn: ['console', 'api.console.warn_static'],
+    assert_static: ['console', 'api.console.assert_static'],
+    clear_static: ['console', 'api.console.clear_static'],
+    count_static: ['console', 'api.console.count_static'],
+    countReset_static: ['console', 'api.console.countReset_static'],
+    debug_static: ['console', 'api.console.debug_static'],
+    dir_static: ['console', 'api.console.dir_static'],
+    dirxml_static: ['console', 'api.console.dirxml_static'],
+    error_static: ['console', 'api.console.error_static'],
+    group_static: ['console', 'api.console.group_static'],
+    groupCollapsed_static: ['console', 'api.console.groupCollapsed_static'],
+    groupEnd_static: ['console', 'api.console.groupEnd_static'],
+    info_static: ['console', 'api.console.info_static'],
+    log_static: ['console', 'api.console.log_static'],
+    table_static: ['console', 'api.console.table_static'],
+    time_static: ['console', 'api.console.time_static'],
+    timeEnd_static: ['console', 'api.console.timeEnd_static'],
+    timeLog_static: ['console', 'api.console.timeLog_static'],
+    trace_static: ['console', 'api.console.trace_static'],
+    warn_static: ['console', 'api.console.warn_static'],
   },
   ConstantSourceNode: {
     offset: ['web-audio', 'api.ConstantSourceNode.offset'],
@@ -1156,7 +1165,7 @@ export const shims: Record<
   },
   Credential: {
     id: ['credential-management', 'api.Credential.id'],
-    isConditionalMediationAvailable: [
+    isConditionalMediationAvailable_static: [
       'credential-management',
       'api.Credential.isConditionalMediationAvailable_static',
     ],
@@ -1172,7 +1181,7 @@ export const shims: Record<
     store: ['credential-management', 'api.CredentialsContainer.store'],
   },
   CropTarget: {
-    fromElement: ['region-capture', 'api.CropTarget.fromElement_static'],
+    fromElement_static: ['region-capture', 'api.CropTarget.fromElement_static'],
   },
   Crypto: {
     getRandomValues: ['web-cryptography', 'api.Crypto.getRandomValues'],
@@ -1186,77 +1195,77 @@ export const shims: Record<
     usages: ['web-cryptography', 'api.CryptoKey.usages'],
   },
   CSS: {
-    cap: ['numeric-factory-functions', 'api.CSS.cap_static'],
-    ch: ['numeric-factory-functions', 'api.CSS.ch_static'],
-    cm: ['numeric-factory-functions', 'api.CSS.cm_static'],
-    cqb: ['numeric-factory-functions', 'api.CSS.cqb_static'],
-    cqh: ['numeric-factory-functions', 'api.CSS.cqh_static'],
-    cqi: ['numeric-factory-functions', 'api.CSS.cqi_static'],
-    cqmax: ['numeric-factory-functions', 'api.CSS.cqmax_static'],
-    cqmin: ['numeric-factory-functions', 'api.CSS.cqmin_static'],
-    cqw: ['numeric-factory-functions', 'api.CSS.cqw_static'],
-    deg: ['numeric-factory-functions', 'api.CSS.deg_static'],
-    dpcm: ['numeric-factory-functions', 'api.CSS.dpcm_static'],
-    dpi: ['numeric-factory-functions', 'api.CSS.dpi_static'],
-    dppx: ['numeric-factory-functions', 'api.CSS.dppx_static'],
-    dvb: ['numeric-factory-functions', 'api.CSS.dvb_static'],
-    dvh: ['numeric-factory-functions', 'api.CSS.dvh_static'],
-    dvi: ['numeric-factory-functions', 'api.CSS.dvi_static'],
-    dvmax: ['numeric-factory-functions', 'api.CSS.dvmax_static'],
-    dvmin: ['numeric-factory-functions', 'api.CSS.dvmin_static'],
-    dvw: ['numeric-factory-functions', 'api.CSS.dvw_static'],
-    em: ['numeric-factory-functions', 'api.CSS.em_static'],
-    escape: ['css-escape', 'api.CSS.escape_static'],
-    ex: ['numeric-factory-functions', 'api.CSS.ex_static'],
-    fr: ['numeric-factory-functions', 'api.CSS.fr_static'],
-    grad: ['numeric-factory-functions', 'api.CSS.grad_static'],
-    highlights: ['highlight', 'api.CSS.highlights_static'],
-    Hz: ['numeric-factory-functions', 'api.CSS.Hz_static'],
-    ic: ['numeric-factory-functions', 'api.CSS.ic_static'],
-    in: ['numeric-factory-functions', 'api.CSS.in_static'],
-    kHz: ['numeric-factory-functions', 'api.CSS.kHz_static'],
-    lh: ['numeric-factory-functions', 'api.CSS.lh_static'],
-    lvb: ['numeric-factory-functions', 'api.CSS.lvb_static'],
-    lvh: ['numeric-factory-functions', 'api.CSS.lvh_static'],
-    lvi: ['numeric-factory-functions', 'api.CSS.lvi_static'],
-    lvmax: ['numeric-factory-functions', 'api.CSS.lvmax_static'],
-    lvmin: ['numeric-factory-functions', 'api.CSS.lvmin_static'],
-    lvw: ['numeric-factory-functions', 'api.CSS.lvw_static'],
-    mm: ['numeric-factory-functions', 'api.CSS.mm_static'],
-    ms: ['numeric-factory-functions', 'api.CSS.ms_static'],
-    number: ['numeric-factory-functions', 'api.CSS.number_static'],
-    paintWorklet: ['paint', 'api.CSS.paintWorklet_static'],
-    pc: ['numeric-factory-functions', 'api.CSS.pc_static'],
-    percent: ['numeric-factory-functions', 'api.CSS.percent_static'],
-    pt: ['numeric-factory-functions', 'api.CSS.pt_static'],
-    px: ['numeric-factory-functions', 'api.CSS.px_static'],
-    Q: ['numeric-factory-functions', 'api.CSS.Q_static'],
-    rad: ['numeric-factory-functions', 'api.CSS.rad_static'],
-    rcap: ['numeric-factory-functions', 'api.CSS.rcap_static'],
-    rch: ['numeric-factory-functions', 'api.CSS.rch_static'],
-    registerProperty: [
+    cap_static: ['numeric-factory-functions', 'api.CSS.cap_static'],
+    ch_static: ['numeric-factory-functions', 'api.CSS.ch_static'],
+    cm_static: ['numeric-factory-functions', 'api.CSS.cm_static'],
+    cqb_static: ['numeric-factory-functions', 'api.CSS.cqb_static'],
+    cqh_static: ['numeric-factory-functions', 'api.CSS.cqh_static'],
+    cqi_static: ['numeric-factory-functions', 'api.CSS.cqi_static'],
+    cqmax_static: ['numeric-factory-functions', 'api.CSS.cqmax_static'],
+    cqmin_static: ['numeric-factory-functions', 'api.CSS.cqmin_static'],
+    cqw_static: ['numeric-factory-functions', 'api.CSS.cqw_static'],
+    deg_static: ['numeric-factory-functions', 'api.CSS.deg_static'],
+    dpcm_static: ['numeric-factory-functions', 'api.CSS.dpcm_static'],
+    dpi_static: ['numeric-factory-functions', 'api.CSS.dpi_static'],
+    dppx_static: ['numeric-factory-functions', 'api.CSS.dppx_static'],
+    dvb_static: ['numeric-factory-functions', 'api.CSS.dvb_static'],
+    dvh_static: ['numeric-factory-functions', 'api.CSS.dvh_static'],
+    dvi_static: ['numeric-factory-functions', 'api.CSS.dvi_static'],
+    dvmax_static: ['numeric-factory-functions', 'api.CSS.dvmax_static'],
+    dvmin_static: ['numeric-factory-functions', 'api.CSS.dvmin_static'],
+    dvw_static: ['numeric-factory-functions', 'api.CSS.dvw_static'],
+    em_static: ['numeric-factory-functions', 'api.CSS.em_static'],
+    escape_static: ['css-escape', 'api.CSS.escape_static'],
+    ex_static: ['numeric-factory-functions', 'api.CSS.ex_static'],
+    fr_static: ['numeric-factory-functions', 'api.CSS.fr_static'],
+    grad_static: ['numeric-factory-functions', 'api.CSS.grad_static'],
+    highlights_static: ['highlight', 'api.CSS.highlights_static'],
+    Hz_static: ['numeric-factory-functions', 'api.CSS.Hz_static'],
+    ic_static: ['numeric-factory-functions', 'api.CSS.ic_static'],
+    in_static: ['numeric-factory-functions', 'api.CSS.in_static'],
+    kHz_static: ['numeric-factory-functions', 'api.CSS.kHz_static'],
+    lh_static: ['numeric-factory-functions', 'api.CSS.lh_static'],
+    lvb_static: ['numeric-factory-functions', 'api.CSS.lvb_static'],
+    lvh_static: ['numeric-factory-functions', 'api.CSS.lvh_static'],
+    lvi_static: ['numeric-factory-functions', 'api.CSS.lvi_static'],
+    lvmax_static: ['numeric-factory-functions', 'api.CSS.lvmax_static'],
+    lvmin_static: ['numeric-factory-functions', 'api.CSS.lvmin_static'],
+    lvw_static: ['numeric-factory-functions', 'api.CSS.lvw_static'],
+    mm_static: ['numeric-factory-functions', 'api.CSS.mm_static'],
+    ms_static: ['numeric-factory-functions', 'api.CSS.ms_static'],
+    number_static: ['numeric-factory-functions', 'api.CSS.number_static'],
+    paintWorklet_static: ['paint', 'api.CSS.paintWorklet_static'],
+    pc_static: ['numeric-factory-functions', 'api.CSS.pc_static'],
+    percent_static: ['numeric-factory-functions', 'api.CSS.percent_static'],
+    pt_static: ['numeric-factory-functions', 'api.CSS.pt_static'],
+    px_static: ['numeric-factory-functions', 'api.CSS.px_static'],
+    Q_static: ['numeric-factory-functions', 'api.CSS.Q_static'],
+    rad_static: ['numeric-factory-functions', 'api.CSS.rad_static'],
+    rcap_static: ['numeric-factory-functions', 'api.CSS.rcap_static'],
+    rch_static: ['numeric-factory-functions', 'api.CSS.rch_static'],
+    registerProperty_static: [
       'registered-custom-properties',
       'api.CSS.registerProperty_static',
     ],
-    rem: ['numeric-factory-functions', 'api.CSS.rem_static'],
-    rex: ['numeric-factory-functions', 'api.CSS.rex_static'],
-    ric: ['numeric-factory-functions', 'api.CSS.ric_static'],
-    rlh: ['numeric-factory-functions', 'api.CSS.rlh_static'],
-    s: ['numeric-factory-functions', 'api.CSS.s_static'],
-    supports: ['css-supports', 'api.CSS.supports_static'],
-    svb: ['numeric-factory-functions', 'api.CSS.svb_static'],
-    svh: ['numeric-factory-functions', 'api.CSS.svh_static'],
-    svi: ['numeric-factory-functions', 'api.CSS.svi_static'],
-    svmax: ['numeric-factory-functions', 'api.CSS.svmax_static'],
-    svmin: ['numeric-factory-functions', 'api.CSS.svmin_static'],
-    svw: ['numeric-factory-functions', 'api.CSS.svw_static'],
-    turn: ['numeric-factory-functions', 'api.CSS.turn_static'],
-    vb: ['numeric-factory-functions', 'api.CSS.vb_static'],
-    vh: ['numeric-factory-functions', 'api.CSS.vh_static'],
-    vi: ['numeric-factory-functions', 'api.CSS.vi_static'],
-    vmax: ['numeric-factory-functions', 'api.CSS.vmax_static'],
-    vmin: ['numeric-factory-functions', 'api.CSS.vmin_static'],
-    vw: ['numeric-factory-functions', 'api.CSS.vw_static'],
+    rem_static: ['numeric-factory-functions', 'api.CSS.rem_static'],
+    rex_static: ['numeric-factory-functions', 'api.CSS.rex_static'],
+    ric_static: ['numeric-factory-functions', 'api.CSS.ric_static'],
+    rlh_static: ['numeric-factory-functions', 'api.CSS.rlh_static'],
+    s_static: ['numeric-factory-functions', 'api.CSS.s_static'],
+    supports_static: ['css-supports', 'api.CSS.supports_static'],
+    svb_static: ['numeric-factory-functions', 'api.CSS.svb_static'],
+    svh_static: ['numeric-factory-functions', 'api.CSS.svh_static'],
+    svi_static: ['numeric-factory-functions', 'api.CSS.svi_static'],
+    svmax_static: ['numeric-factory-functions', 'api.CSS.svmax_static'],
+    svmin_static: ['numeric-factory-functions', 'api.CSS.svmin_static'],
+    svw_static: ['numeric-factory-functions', 'api.CSS.svw_static'],
+    turn_static: ['numeric-factory-functions', 'api.CSS.turn_static'],
+    vb_static: ['numeric-factory-functions', 'api.CSS.vb_static'],
+    vh_static: ['numeric-factory-functions', 'api.CSS.vh_static'],
+    vi_static: ['numeric-factory-functions', 'api.CSS.vi_static'],
+    vmax_static: ['numeric-factory-functions', 'api.CSS.vmax_static'],
+    vmin_static: ['numeric-factory-functions', 'api.CSS.vmin_static'],
+    vw_static: ['numeric-factory-functions', 'api.CSS.vw_static'],
   },
   CSSAnimation: {
     animationName: ['animations-css', 'api.CSSAnimation.animationName'],
@@ -1421,7 +1430,7 @@ export const shims: Record<
     max: ['css-typed-om', 'api.CSSNumericValue.max'],
     min: ['css-typed-om', 'api.CSSNumericValue.min'],
     mul: ['css-typed-om', 'api.CSSNumericValue.mul'],
-    parse: ['css-typed-om', 'api.CSSNumericValue.parse_static'],
+    parse_static: ['css-typed-om', 'api.CSSNumericValue.parse_static'],
     sub: ['css-typed-om', 'api.CSSNumericValue.sub'],
     to: ['css-typed-om', 'api.CSSNumericValue.to'],
     toSum: ['css-typed-om', 'api.CSSNumericValue.toSum'],
@@ -1700,8 +1709,8 @@ export const shims: Record<
     replaceSync: ['constructed-stylesheets', 'api.CSSStyleSheet.replaceSync'],
   },
   CSSStyleValue: {
-    parse: ['css-typed-om', 'api.CSSStyleValue.parse_static'],
-    parseAll: ['css-typed-om', 'api.CSSStyleValue.parseAll_static'],
+    parse_static: ['css-typed-om', 'api.CSSStyleValue.parse_static'],
+    parseAll_static: ['css-typed-om', 'api.CSSStyleValue.parseAll_static'],
     toString: ['css-typed-om', 'api.CSSStyleValue.toString'],
   },
   CSSTransformComponent: {
@@ -1944,7 +1953,7 @@ export const shims: Record<
       'api.DeviceMotionEvent.accelerationIncludingGravity',
     ],
     interval: ['device-orientation-events', 'api.DeviceMotionEvent.interval'],
-    requestPermission: [
+    requestPermission_static: [
       'device-orientation-events',
       'api.DeviceMotionEvent.requestPermission_static',
     ],
@@ -1980,7 +1989,7 @@ export const shims: Record<
     alpha: ['device-orientation-events', 'api.DeviceOrientationEvent.alpha'],
     beta: ['device-orientation-events', 'api.DeviceOrientationEvent.beta'],
     gamma: ['device-orientation-events', 'api.DeviceOrientationEvent.gamma'],
-    requestPermission: [
+    requestPermission_static: [
       'device-orientation-events',
       'api.DeviceOrientationEvent.requestPermission_static',
     ],
@@ -1990,7 +1999,7 @@ export const shims: Record<
     data: ['digital-credentials', 'api.DigitalCredential.data'],
     protocol: ['digital-credentials', 'api.DigitalCredential.protocol'],
     toJSON: ['digital-credentials', 'api.DigitalCredential.toJSON'],
-    userAgentAllowsProtocol: [
+    userAgentAllowsProtocol_static: [
       'digital-credentials',
       'api.DigitalCredential.userAgentAllowsProtocol_static',
     ],
@@ -2119,8 +2128,8 @@ export const shims: Record<
     location: ['location', 'api.Document.location'],
     moveBefore: ['move-before', 'api.Document.moveBefore'],
     open: ['document-write', 'api.Document.open'],
-    parseHTML: ['sanitizer', 'api.Document.parseHTML_static'],
-    parseHTMLUnsafe: [
+    parseHTML_static: ['sanitizer', 'api.Document.parseHTML_static'],
+    parseHTMLUnsafe_static: [
       'parse-html-unsafe',
       'api.Document.parseHTMLUnsafe_static',
     ],
@@ -2227,9 +2236,15 @@ export const shims: Record<
     d: ['dom-geometry', 'api.DOMMatrix.d'],
     e: ['dom-geometry', 'api.DOMMatrix.e'],
     f: ['dom-geometry', 'api.DOMMatrix.f'],
-    fromFloat32Array: ['dom-geometry', 'api.DOMMatrix.fromFloat32Array_static'],
-    fromFloat64Array: ['dom-geometry', 'api.DOMMatrix.fromFloat64Array_static'],
-    fromMatrix: ['dom-geometry', 'api.DOMMatrix.fromMatrix_static'],
+    fromFloat32Array_static: [
+      'dom-geometry',
+      'api.DOMMatrix.fromFloat32Array_static',
+    ],
+    fromFloat64Array_static: [
+      'dom-geometry',
+      'api.DOMMatrix.fromFloat64Array_static',
+    ],
+    fromMatrix_static: ['dom-geometry', 'api.DOMMatrix.fromMatrix_static'],
     invertSelf: ['dom-geometry', 'api.DOMMatrix.invertSelf'],
     m11: ['dom-geometry', 'api.DOMMatrix.m11'],
     m12: ['dom-geometry', 'api.DOMMatrix.m12'],
@@ -2271,15 +2286,18 @@ export const shims: Record<
     f: ['dom-geometry', 'api.DOMMatrixReadOnly.f'],
     flipX: ['dom-geometry', 'api.DOMMatrixReadOnly.flipX'],
     flipY: ['dom-geometry', 'api.DOMMatrixReadOnly.flipY'],
-    fromFloat32Array: [
+    fromFloat32Array_static: [
       'dom-geometry',
       'api.DOMMatrixReadOnly.fromFloat32Array_static',
     ],
-    fromFloat64Array: [
+    fromFloat64Array_static: [
       'dom-geometry',
       'api.DOMMatrixReadOnly.fromFloat64Array_static',
     ],
-    fromMatrix: ['dom-geometry', 'api.DOMMatrixReadOnly.fromMatrix_static'],
+    fromMatrix_static: [
+      'dom-geometry',
+      'api.DOMMatrixReadOnly.fromMatrix_static',
+    ],
     inverse: ['dom-geometry', 'api.DOMMatrixReadOnly.inverse'],
     is2D: ['dom-geometry', 'api.DOMMatrixReadOnly.is2D'],
     isIdentity: ['dom-geometry', 'api.DOMMatrixReadOnly.isIdentity'],
@@ -2321,14 +2339,14 @@ export const shims: Record<
     parseFromString: ['domparser', 'api.DOMParser.parseFromString'],
   },
   DOMPoint: {
-    fromPoint: ['dom-geometry', 'api.DOMPoint.fromPoint_static'],
+    fromPoint_static: ['dom-geometry', 'api.DOMPoint.fromPoint_static'],
     w: ['dom-geometry', 'api.DOMPoint.w'],
     x: ['dom-geometry', 'api.DOMPoint.x'],
     y: ['dom-geometry', 'api.DOMPoint.y'],
     z: ['dom-geometry', 'api.DOMPoint.z'],
   },
   DOMPointReadOnly: {
-    fromPoint: ['dom-geometry', 'api.DOMPointReadOnly.fromPoint_static'],
+    fromPoint_static: ['dom-geometry', 'api.DOMPointReadOnly.fromPoint_static'],
     matrixTransform: ['dom-geometry', 'api.DOMPointReadOnly.matrixTransform'],
     toJSON: ['dom-geometry', 'api.DOMPointReadOnly.toJSON'],
     w: ['dom-geometry', 'api.DOMPointReadOnly.w'],
@@ -2337,8 +2355,8 @@ export const shims: Record<
     z: ['dom-geometry', 'api.DOMPointReadOnly.z'],
   },
   DOMQuad: {
-    fromQuad: ['dom-geometry', 'api.DOMQuad.fromQuad_static'],
-    fromRect: ['dom-geometry', 'api.DOMQuad.fromRect_static'],
+    fromQuad_static: ['dom-geometry', 'api.DOMQuad.fromQuad_static'],
+    fromRect_static: ['dom-geometry', 'api.DOMQuad.fromRect_static'],
     getBounds: ['dom-geometry', 'api.DOMQuad.getBounds'],
     p1: ['dom-geometry', 'api.DOMQuad.p1'],
     p2: ['dom-geometry', 'api.DOMQuad.p2'],
@@ -2347,7 +2365,7 @@ export const shims: Record<
     toJSON: ['dom-geometry', 'api.DOMQuad.toJSON'],
   },
   DOMRect: {
-    fromRect: ['dom-geometry', 'api.DOMRect.fromRect_static'],
+    fromRect_static: ['dom-geometry', 'api.DOMRect.fromRect_static'],
     height: ['dom-geometry', 'api.DOMRect.height'],
     width: ['dom-geometry', 'api.DOMRect.width'],
     x: ['dom-geometry', 'api.DOMRect.x'],
@@ -2359,7 +2377,7 @@ export const shims: Record<
   },
   DOMRectReadOnly: {
     bottom: ['dom-geometry', 'api.DOMRectReadOnly.bottom'],
-    fromRect: ['dom-geometry', 'api.DOMRectReadOnly.fromRect_static'],
+    fromRect_static: ['dom-geometry', 'api.DOMRectReadOnly.fromRect_static'],
     height: ['dom-geometry', 'api.DOMRectReadOnly.height'],
     left: ['dom-geometry', 'api.DOMRectReadOnly.left'],
     right: ['dom-geometry', 'api.DOMRectReadOnly.right'],
@@ -6013,7 +6031,7 @@ export const shims: Record<
     integrity: ['subresource-integrity', 'api.HTMLScriptElement.integrity'],
     referrerPolicy: ['referrer-policy', 'api.HTMLScriptElement.referrerPolicy'],
     src: ['script', 'api.HTMLScriptElement.src'],
-    supports: ['script', 'api.HTMLScriptElement.supports_static'],
+    supports_static: ['script', 'api.HTMLScriptElement.supports_static'],
     text: ['script', 'api.HTMLScriptElement.text'],
     textContent: ['script', 'api.HTMLScriptElement.textContent'],
     type: ['script', 'api.HTMLScriptElement.type'],
@@ -6328,14 +6346,14 @@ export const shims: Record<
     unique: ['indexeddb', 'api.IDBIndex.unique'],
   },
   IDBKeyRange: {
-    bound: ['indexeddb', 'api.IDBKeyRange.bound_static'],
+    bound_static: ['indexeddb', 'api.IDBKeyRange.bound_static'],
     includes: ['indexeddb', 'api.IDBKeyRange.includes'],
     lower: ['indexeddb', 'api.IDBKeyRange.lower'],
-    lowerBound: ['indexeddb', 'api.IDBKeyRange.lowerBound_static'],
+    lowerBound_static: ['indexeddb', 'api.IDBKeyRange.lowerBound_static'],
     lowerOpen: ['indexeddb', 'api.IDBKeyRange.lowerOpen'],
-    only: ['indexeddb', 'api.IDBKeyRange.only_static'],
+    only_static: ['indexeddb', 'api.IDBKeyRange.only_static'],
     upper: ['indexeddb', 'api.IDBKeyRange.upper'],
-    upperBound: ['indexeddb', 'api.IDBKeyRange.upperBound_static'],
+    upperBound_static: ['indexeddb', 'api.IDBKeyRange.upperBound_static'],
     upperOpen: ['indexeddb', 'api.IDBKeyRange.upperOpen'],
   },
   IDBObjectStore: {
@@ -6387,7 +6405,7 @@ export const shims: Record<
     timeRemaining: ['requestidlecallback', 'api.IdleDeadline.timeRemaining'],
   },
   IdleDetector: {
-    requestPermission: [
+    requestPermission_static: [
       'idle-detection',
       'api.IdleDetector.requestPermission_static',
     ],
@@ -6427,7 +6445,10 @@ export const shims: Record<
     complete: ['webcodecs', 'api.ImageDecoder.complete'],
     completed: ['webcodecs', 'api.ImageDecoder.completed'],
     decode: ['webcodecs', 'api.ImageDecoder.decode'],
-    isTypeSupported: ['webcodecs', 'api.ImageDecoder.isTypeSupported_static'],
+    isTypeSupported_static: [
+      'webcodecs',
+      'api.ImageDecoder.isTypeSupported_static',
+    ],
     reset: ['webcodecs', 'api.ImageDecoder.reset'],
     tracks: ['webcodecs', 'api.ImageDecoder.tracks'],
     type: ['webcodecs', 'api.ImageDecoder.type'],
@@ -6650,11 +6671,11 @@ export const shims: Record<
     target: ['web-animations', 'api.KeyframeEffect.target'],
   },
   LanguageDetector: {
-    availability: [
+    availability_static: [
       'languagedetector',
       'api.LanguageDetector.availability_static',
     ],
-    create: ['languagedetector', 'api.LanguageDetector.create_static'],
+    create_static: ['languagedetector', 'api.LanguageDetector.create_static'],
     destroy: ['languagedetector', 'api.LanguageDetector.destroy'],
     detect: ['languagedetector', 'api.LanguageDetector.detect'],
     expectedInputLanguages: [
@@ -6669,11 +6690,14 @@ export const shims: Record<
   },
   LanguageModel: {
     append: ['languagemodel', 'api.LanguageModel.append'],
-    availability: ['languagemodel', 'api.LanguageModel.availability_static'],
+    availability_static: [
+      'languagemodel',
+      'api.LanguageModel.availability_static',
+    ],
     clone: ['languagemodel', 'api.LanguageModel.clone'],
     contextUsage: ['languagemodel', 'api.LanguageModel.contextUsage'],
     contextWindow: ['languagemodel', 'api.LanguageModel.contextWindow'],
-    create: ['languagemodel', 'api.LanguageModel.create_static'],
+    create_static: ['languagemodel', 'api.LanguageModel.create_static'],
     destroy: ['languagemodel', 'api.LanguageModel.destroy'],
     measureContextUsage: [
       'languagemodel',
@@ -6986,7 +7010,7 @@ export const shims: Record<
       'mediastream-recording',
       'api.MediaRecorder.audioBitsPerSecond',
     ],
-    isTypeSupported: [
+    isTypeSupported_static: [
       'mediastream-recording',
       'api.MediaRecorder.isTypeSupported_static',
     ],
@@ -7024,7 +7048,7 @@ export const shims: Record<
       'api.MediaSource.activeSourceBuffers',
     ],
     addSourceBuffer: ['media-source', 'api.MediaSource.addSourceBuffer'],
-    canConstructInDedicatedWorker: [
+    canConstructInDedicatedWorker_static: [
       'media-source',
       'api.MediaSource.canConstructInDedicatedWorker_static',
     ],
@@ -7035,7 +7059,10 @@ export const shims: Record<
     duration: ['media-source', 'api.MediaSource.duration'],
     endOfStream: ['media-source', 'api.MediaSource.endOfStream'],
     handle: ['media-source', 'api.MediaSource.handle'],
-    isTypeSupported: ['media-source', 'api.MediaSource.isTypeSupported_static'],
+    isTypeSupported_static: [
+      'media-source',
+      'api.MediaSource.isTypeSupported_static',
+    ],
     readyState: ['media-source', 'api.MediaSource.readyState'],
     removeSourceBuffer: ['media-source', 'api.MediaSource.removeSourceBuffer'],
     setLiveSeekableRange: [
@@ -7648,10 +7675,10 @@ export const shims: Record<
     icon: ['notifications', 'api.Notification.icon'],
     image: ['notifications', 'api.Notification.image'],
     lang: ['notifications', 'api.Notification.lang'],
-    maxActions: ['notifications', 'api.Notification.maxActions_static'],
-    permission: ['notifications', 'api.Notification.permission_static'],
+    maxActions_static: ['notifications', 'api.Notification.maxActions_static'],
+    permission_static: ['notifications', 'api.Notification.permission_static'],
     renotify: ['notifications', 'api.Notification.renotify'],
-    requestPermission: [
+    requestPermission_static: [
       'notifications',
       'api.Notification.requestPermission_static',
     ],
@@ -7804,7 +7831,7 @@ export const shims: Record<
     first: ['observable', 'api.Observable.first'],
     flatMap: ['observable', 'api.Observable.flatMap'],
     forEach: ['observable', 'api.Observable.forEach'],
-    from: ['observable', 'api.Observable.from_static'],
+    from_static: ['observable', 'api.Observable.from_static'],
     inspect: ['observable', 'api.Observable.inspect'],
     last: ['observable', 'api.Observable.last'],
     map: ['observable', 'api.Observable.map'],
@@ -8124,7 +8151,7 @@ export const shims: Record<
     quaternion: ['orientation-sensor', 'api.OrientationSensor.quaternion'],
   },
   Origin: {
-    from: ['origin', 'api.Origin.from_static'],
+    from_static: ['origin', 'api.Origin.from_static'],
     isSameOrigin: ['origin', 'api.Origin.isSameOrigin'],
     isSameSite: ['origin', 'api.Origin.isSameSite'],
     opaque: ['origin', 'api.Origin.opaque'],
@@ -8266,7 +8293,7 @@ export const shims: Record<
     abort: ['payment-request', 'api.PaymentRequest.abort'],
     canMakePayment: ['payment-request', 'api.PaymentRequest.canMakePayment'],
     id: ['payment-request', 'api.PaymentRequest.id'],
-    securePaymentConfirmationAvailability: [
+    securePaymentConfirmationAvailability_static: [
       'secure-payment-confirmation',
       'api.PaymentRequest.securePaymentConfirmationAvailability_static',
     ],
@@ -8514,7 +8541,7 @@ export const shims: Record<
   PerformanceObserver: {
     disconnect: ['performance', 'api.PerformanceObserver.disconnect'],
     observe: ['performance', 'api.PerformanceObserver.observe'],
-    supportedEntryTypes: [
+    supportedEntryTypes_static: [
       'performance',
       'api.PerformanceObserver.supportedEntryTypes_static',
     ],
@@ -8878,7 +8905,7 @@ export const shims: Record<
   },
   PressureObserver: {
     disconnect: ['compute-pressure', 'api.PressureObserver.disconnect'],
-    knownSources: [
+    knownSources_static: [
       'compute-pressure',
       'api.PressureObserver.knownSources_static',
     ],
@@ -8967,7 +8994,7 @@ export const shims: Record<
       'webauthn',
       'api.PublicKeyCredential.authenticatorAttachment',
     ],
-    getClientCapabilities: [
+    getClientCapabilities_static: [
       'webauthn',
       'api.PublicKeyCredential.getClientCapabilities_static',
     ],
@@ -8975,33 +9002,33 @@ export const shims: Record<
       'webauthn',
       'api.PublicKeyCredential.getClientExtensionResults',
     ],
-    isConditionalMediationAvailable: [
+    isConditionalMediationAvailable_static: [
       'webauthn',
       'api.PublicKeyCredential.isConditionalMediationAvailable_static',
     ],
-    isUserVerifyingPlatformAuthenticatorAvailable: [
+    isUserVerifyingPlatformAuthenticatorAvailable_static: [
       'webauthn',
       'api.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable_static',
     ],
-    parseCreationOptionsFromJSON: [
+    parseCreationOptionsFromJSON_static: [
       'webauthn',
       'api.PublicKeyCredential.parseCreationOptionsFromJSON_static',
     ],
-    parseRequestOptionsFromJSON: [
+    parseRequestOptionsFromJSON_static: [
       'webauthn',
       'api.PublicKeyCredential.parseRequestOptionsFromJSON_static',
     ],
     rawId: ['webauthn', 'api.PublicKeyCredential.rawId'],
     response: ['webauthn', 'api.PublicKeyCredential.response'],
-    signalAllAcceptedCredentials: [
+    signalAllAcceptedCredentials_static: [
       'webauthn-signals',
       'api.PublicKeyCredential.signalAllAcceptedCredentials_static',
     ],
-    signalCurrentUserDetails: [
+    signalCurrentUserDetails_static: [
       'webauthn-signals',
       'api.PublicKeyCredential.signalCurrentUserDetails_static',
     ],
-    signalUnknownCredential: [
+    signalUnknownCredential_static: [
       'webauthn-signals',
       'api.PublicKeyCredential.signalUnknownCredential_static',
     ],
@@ -9012,7 +9039,7 @@ export const shims: Record<
     getSubscription: ['push', 'api.PushManager.getSubscription'],
     permissionState: ['push', 'api.PushManager.permissionState'],
     subscribe: ['push', 'api.PushManager.subscribe'],
-    supportedContentEncodings: [
+    supportedContentEncodings_static: [
       'push',
       'api.PushManager.supportedContentEncodings_static',
     ],
@@ -9104,7 +9131,7 @@ export const shims: Record<
   },
   ReadableStream: {
     cancel: ['streams', 'api.ReadableStream.cancel'],
-    from: ['readablestream-from', 'api.ReadableStream.from_static'],
+    from_static: ['readablestream-from', 'api.ReadableStream.from_static'],
     getReader: ['streams', 'api.ReadableStream.getReader'],
     locked: ['streams', 'api.ReadableStream.locked'],
     pipeThrough: ['streams', 'api.ReadableStream.pipeThrough'],
@@ -9290,12 +9317,13 @@ export const shims: Record<
     bodyUsed: ['fetch', 'api.Response.bodyUsed'],
     bytes: ['fetch', 'api.Response.bytes'],
     clone: ['fetch', 'api.Response.clone'],
-    error: ['fetch', 'api.Response.error_static'],
+    error_static: ['fetch', 'api.Response.error_static'],
     formData: ['fetch-formdata', 'api.Response.formData'],
     headers: ['fetch', 'api.Response.headers'],
     json: ['fetch', 'api.Response.json'],
+    json_static: ['fetch', 'api.Response.json_static'],
     ok: ['fetch', 'api.Response.ok'],
-    redirect: ['fetch', 'api.Response.redirect_static'],
+    redirect_static: ['fetch', 'api.Response.redirect_static'],
     redirected: ['fetch', 'api.Response.redirected'],
     status: ['fetch', 'api.Response.status'],
     statusText: ['fetch', 'api.Response.statusText'],
@@ -9305,7 +9333,7 @@ export const shims: Record<
     url: ['fetch', 'api.Response.url'],
   },
   RestrictionTarget: {
-    fromElement: [
+    fromElement_static: [
       'element-capture',
       'api.RestrictionTarget.fromElement_static',
     ],
@@ -9411,7 +9439,7 @@ export const shims: Record<
     addIceCandidate: ['webrtc', 'api.RTCPeerConnection.addIceCandidate'],
     addTrack: ['webrtc', 'api.RTCPeerConnection.addTrack'],
     addTransceiver: ['webrtc', 'api.RTCPeerConnection.addTransceiver'],
-    cancelDiagnosticLogging: [
+    cancelDiagnosticLogging_static: [
       'webrtc-diagnostic-logging',
       'api.RTCPeerConnection.cancelDiagnosticLogging_static',
     ],
@@ -9432,7 +9460,7 @@ export const shims: Record<
       'webrtc',
       'api.RTCPeerConnection.currentRemoteDescription',
     ],
-    generateCertificate: [
+    generateCertificate_static: [
       'webrtc',
       'api.RTCPeerConnection.generateCertificate_static',
     ],
@@ -9466,11 +9494,11 @@ export const shims: Record<
       'api.RTCPeerConnection.setRemoteDescription',
     ],
     signalingState: ['webrtc', 'api.RTCPeerConnection.signalingState'],
-    startDiagnosticLogging: [
+    startDiagnosticLogging_static: [
       'webrtc-diagnostic-logging',
       'api.RTCPeerConnection.startDiagnosticLogging_static',
     ],
-    stopDiagnosticLogging: [
+    stopDiagnosticLogging_static: [
       'webrtc-diagnostic-logging',
       'api.RTCPeerConnection.stopDiagnosticLogging_static',
     ],
@@ -9487,7 +9515,10 @@ export const shims: Record<
   },
   RTCRtpReceiver: {
     createEncodedStreams: ['webrtc', 'api.RTCRtpReceiver.createEncodedStreams'],
-    getCapabilities: ['webrtc', 'api.RTCRtpReceiver.getCapabilities_static'],
+    getCapabilities_static: [
+      'webrtc',
+      'api.RTCRtpReceiver.getCapabilities_static',
+    ],
     getContributingSources: [
       'webrtc',
       'api.RTCRtpReceiver.getContributingSources',
@@ -9528,7 +9559,10 @@ export const shims: Record<
   RTCRtpSender: {
     createEncodedStreams: ['webrtc', 'api.RTCRtpSender.createEncodedStreams'],
     dtmf: ['webrtc', 'api.RTCRtpSender.dtmf'],
-    getCapabilities: ['webrtc', 'api.RTCRtpSender.getCapabilities_static'],
+    getCapabilities_static: [
+      'webrtc',
+      'api.RTCRtpSender.getCapabilities_static',
+    ],
     getParameters: ['webrtc', 'api.RTCRtpSender.getParameters'],
     getStats: ['webrtc-stats', 'api.RTCRtpSender.getStats'],
     replaceTrack: ['webrtc', 'api.RTCRtpSender.replaceTrack'],
@@ -10257,8 +10291,8 @@ export const shims: Record<
     wrapKey: ['web-cryptography', 'api.SubtleCrypto.wrapKey'],
   },
   Summarizer: {
-    availability: ['summarizer', 'api.Summarizer.availability_static'],
-    create: ['summarizer', 'api.Summarizer.create_static'],
+    availability_static: ['summarizer', 'api.Summarizer.availability_static'],
+    create_static: ['summarizer', 'api.Summarizer.create_static'],
     destroy: ['summarizer', 'api.Summarizer.destroy'],
     expectedContextLanguages: [
       'summarizer',
@@ -11213,7 +11247,7 @@ export const shims: Record<
     ],
   },
   TaskSignal: {
-    any: ['scheduler', 'api.TaskSignal.any_static'],
+    any_static: ['scheduler', 'api.TaskSignal.any_static'],
     priority: ['scheduler', 'api.TaskSignal.priority'],
   },
   Temporal: {
@@ -11407,8 +11441,8 @@ export const shims: Record<
     pseudoElement: ['transitions', 'api.TransitionEvent.pseudoElement'],
   },
   Translator: {
-    availability: ['translator', 'api.Translator.availability_static'],
-    create: ['translator', 'api.Translator.create_static'],
+    availability_static: ['translator', 'api.Translator.availability_static'],
+    create_static: ['translator', 'api.Translator.create_static'],
     destroy: ['translator', 'api.Translator.destroy'],
     inputQuota: ['translator', 'api.Translator.inputQuota'],
     measureInputUsage: ['translator', 'api.Translator.measureInputUsage'],
@@ -11583,19 +11617,19 @@ export const shims: Record<
     toHex: ['uint8array-base64-hex', 'javascript.builtins.Uint8Array.toHex'],
   },
   URL: {
-    canParse: ['url-canparse', 'api.URL.canParse_static'],
-    createObjectURL: ['file', 'api.URL.createObjectURL_static'],
+    canParse_static: ['url-canparse', 'api.URL.canParse_static'],
+    createObjectURL_static: ['file', 'api.URL.createObjectURL_static'],
     hash: ['url', 'api.URL.hash'],
     host: ['url', 'api.URL.host'],
     hostname: ['url', 'api.URL.hostname'],
     href: ['url', 'api.URL.href'],
     origin: ['url', 'api.URL.origin'],
-    parse: ['url', 'api.URL.parse_static'],
+    parse_static: ['url', 'api.URL.parse_static'],
     password: ['url', 'api.URL.password'],
     pathname: ['url', 'api.URL.pathname'],
     port: ['url', 'api.URL.port'],
     protocol: ['url', 'api.URL.protocol'],
-    revokeObjectURL: ['file', 'api.URL.revokeObjectURL_static'],
+    revokeObjectURL_static: ['file', 'api.URL.revokeObjectURL_static'],
     search: ['url', 'api.URL.search'],
     searchParams: ['url', 'api.URL.searchParams'],
     toJSON: ['url', 'api.URL.toJSON'],
@@ -11765,7 +11799,7 @@ export const shims: Record<
     decode: ['webcodecs', 'api.VideoDecoder.decode'],
     decodeQueueSize: ['webcodecs', 'api.VideoDecoder.decodeQueueSize'],
     flush: ['webcodecs', 'api.VideoDecoder.flush'],
-    isConfigSupported: [
+    isConfigSupported_static: [
       'webcodecs',
       'api.VideoDecoder.isConfigSupported_static',
     ],
@@ -11778,7 +11812,7 @@ export const shims: Record<
     encode: ['webcodecs', 'api.VideoEncoder.encode'],
     encodeQueueSize: ['webcodecs', 'api.VideoEncoder.encodeQueueSize'],
     flush: ['webcodecs', 'api.VideoEncoder.flush'],
-    isConfigSupported: [
+    isConfigSupported_static: [
       'webcodecs',
       'api.VideoEncoder.isConfigSupported_static',
     ],
@@ -13453,7 +13487,7 @@ export const shims: Record<
     framebuffer: ['webxr-device', 'api.XRWebGLLayer.framebuffer'],
     framebufferHeight: ['webxr-device', 'api.XRWebGLLayer.framebufferHeight'],
     framebufferWidth: ['webxr-device', 'api.XRWebGLLayer.framebufferWidth'],
-    getNativeFramebufferScaleFactor: [
+    getNativeFramebufferScaleFactor_static: [
       'webxr-device',
       'api.XRWebGLLayer.getNativeFramebufferScaleFactor_static',
     ],

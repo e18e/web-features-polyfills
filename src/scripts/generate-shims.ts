@@ -23,6 +23,9 @@ const SETTABLE_WINDOW_MEMBERS = new Set([
   'status',
 ]);
 
+const withoutStatic = (key: string): string =>
+  key.endsWith(STATIC_SUFFIX) ? key.slice(0, -STATIC_SUFFIX.length) : key;
+
 const shims = new Map<string, Map<string, [string, string]>>();
 
 function add(
@@ -31,7 +34,7 @@ function add(
   featureId: string,
   compatKey: string,
 ): void {
-  if (!NAME.test(target) || !NAME.test(key)) return;
+  if (!NAME.test(target) || !NAME.test(withoutStatic(key))) return;
   const members = shims.get(target) ?? new Map<string, [string, string]>();
   if (!members.has(key)) members.set(key, [featureId, compatKey]);
   shims.set(target, members);
@@ -50,12 +53,11 @@ for (const namespace of NAMESPACES) {
         add(GLOBAL, target, featureId, compatKey);
         continue;
       }
-      const key = member.endsWith(STATIC_SUFFIX)
-        ? member.slice(0, -STATIC_SUFFIX.length)
-        : member;
+      const key = withoutStatic(member);
       // `Array.Array` is the constructor, which the global covers
       if (key === target) continue;
-      add(target, key, featureId, compatKey);
+      // Keeps the suffix, since `Response.json` is both static and not
+      add(target, member, featureId, compatKey);
       // Members of `Window` are globals, e.g. `requestIdleCallback`
       if (target === 'Window' && !SETTABLE_WINDOW_MEMBERS.has(key)) {
         add(GLOBAL, key, featureId, compatKey);
