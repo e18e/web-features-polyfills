@@ -1,9 +1,12 @@
 import type { SgNode } from '@ast-grep/napi';
+import { addPolyfill } from './polyfills.js';
 import { shims } from './shims-lookups.js';
+import type { Polyfills } from './types.js';
 
 const GLOBAL = 'globalThis';
 const GLOBAL_OBJECTS = new Set([GLOBAL, 'window', 'self', 'global']);
 const PROTOTYPE = 'prototype';
+const STATIC_SUFFIX = '_static';
 
 const featuresByTarget = new Map(
   Object.entries(shims).map(([target, members]) => [
@@ -11,10 +14,15 @@ const featuresByTarget = new Map(
     new Map(Object.entries(members)),
   ]),
 );
-const globals = featuresByTarget.get(GLOBAL) ?? new Map<string, string>();
+const globals =
+  featuresByTarget.get(GLOBAL) ?? new Map<string, readonly [string, string]>();
 const memberKeys = new Set<string>();
 for (const members of featuresByTarget.values()) {
-  for (const key of members.keys()) memberKeys.add(key);
+  for (const key of members.keys()) {
+    memberKeys.add(
+      key.endsWith(STATIC_SUFFIX) ? key.slice(0, -STATIC_SUFFIX.length) : key,
+    );
+  }
 }
 
 const oneOf = (names: Iterable<string>): string =>
@@ -71,9 +79,9 @@ function pathOf(node: SgNode | null): string[] | undefined {
   return object && key !== undefined ? [...object, key] : undefined;
 }
 
-// The feature of the member at `path`, which is a global when it is read
-// straight from a global object, e.g. `window.fetch`
-function featureOf(path: string[]): string | undefined {
+// The feature and compat key of the member at `path`, which is a global when
+// it is read straight from a global object, e.g. `window.fetch`
+function featureOf(path: string[]): readonly [string, string] | undefined {
   const start = path.findIndex((name) => !GLOBAL_OBJECTS.has(name));
   if (start === -1) return undefined;
   const [target, ...rest] = path.slice(start);
@@ -87,7 +95,12 @@ function featureOf(path: string[]): string | undefined {
         ? prototypeMember
         : undefined;
   if (key === undefined || key === PROTOTYPE) return undefined;
-  return featuresByTarget.get(target)?.get(key);
+  const members = featuresByTarget.get(target);
+  // Compat keys only mark the static members of web APIs, so `Array.from` has
+  // no suffix
+  return rest.length === 1
+    ? (members?.get(`${key}${STATIC_SUFFIX}`) ?? members?.get(key))
+    : members?.get(key);
 }
 
 const FUNCTIONS = [
@@ -184,8 +197,8 @@ const IIFE_FUNCTIONS = [
 // Detects the features of built-in members which `root` installs by hand, e.g.
 // `Array.prototype.at = ...`, `Object.defineProperty(globalThis, 'fetch', ...)`
 // or `define(Array.prototype, { at: ... })`
-export function detectShims(root: SgNode): Set<string> {
-  const found = new Set<string>();
+export function detectShims(root: SgNode): Polyfills {
+  const found: Polyfills = new Map();
 
   // One search for every shape, since each search walks the whole tree
   const matches = root.findAll({
@@ -303,8 +316,8 @@ export function detectShims(root: SgNode): Set<string> {
   const add = (target: SgNode | null, key: string | undefined): void => {
     if (key === undefined || !memberKeys.has(key)) return;
     const path = resolve(target);
-    const featureId = path && featureOf([...path, key]);
-    if (featureId) found.add(featureId);
+    const feature = path && featureOf([...path, key]);
+    if (feature) addPolyfill(found, ...feature);
   };
 
   for (const node of matches) {

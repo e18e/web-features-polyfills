@@ -23,7 +23,11 @@ for (const [id, feature] of Object.entries(features)) {
   }
 }
 
-function featureOf({ target }: ExportCall, key: string): string | undefined {
+// The compat key of what a call installs, and the feature it belongs to
+function compatOf(
+  { target }: ExportCall,
+  key: string,
+): { featureId: string; compatKey: string } | undefined {
   const compatKeys = target
     ? [
         `javascript.builtins.${target}.${key}`,
@@ -33,7 +37,7 @@ function featureOf({ target }: ExportCall, key: string): string | undefined {
     : [`javascript.builtins.${key}`, `api.${key}`];
   for (const compatKey of compatKeys) {
     const featureId = featureByCompatKey.get(compatKey);
-    if (featureId) return featureId;
+    if (featureId) return { featureId, compatKey };
   }
   return undefined;
 }
@@ -46,12 +50,12 @@ for (const file of readdirSync(modulesDir).toSorted()) {
   const root = parse(Lang.JavaScript, source).root();
   for (const call of findExportCalls(root)) {
     for (const key of call.keys) {
-      const featureId = featureOf(call, key);
-      if (!featureId) continue;
+      const compat = compatOf(call, key);
+      if (!compat) continue;
       polyfills.push(
         call.target
-          ? { module, featureId, target: call.target, key }
-          : { module, featureId, key },
+          ? { module, ...compat, target: call.target, key }
+          : { module, ...compat, key },
       );
     }
   }
